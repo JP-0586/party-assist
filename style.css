@@ -18,3 +18,5 @@ select[data-field]{font-size:16px;min-height:48px;cursor:pointer}select:focus-vi
 .settings-fields > label:not(:first-child){margin-top:20px}.settings-fields > .grid + .grid{margin-top:12px}.settings-fields > .muted{margin-top:16px}.settings-fields > .wide{margin-top:14px}
 
 .format-choice{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--blue)}.format-choice.selected{border-color:#0065d9;background:#0065d9;color:#fff}.settings-fields > .format-note{margin:6px 0 0}
+
+.settings-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 18px}.settings-heading h1{margin:0;font-size:clamp(17px,5vw,25px);white-space:nowrap;flex:none}.settings-heading select{flex:1;min-width:0;width:auto;padding:8px 3px;font-size:16px}.booth-neutral{color:var(--blue)}.booth-neutral.chosen{background:#0065d9;color:white;border-color:#0065d9}
