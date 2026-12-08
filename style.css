@@ -16,3 +16,5 @@ select[data-field]{font-size:16px;min-height:48px;cursor:pointer}select:focus-vi
 
 /* More space between settings groups only. */
 .settings-fields > label:not(:first-child){margin-top:20px}.settings-fields > .grid + .grid{margin-top:12px}.settings-fields > .muted{margin-top:16px}.settings-fields > .wide{margin-top:14px}
+
+.format-choice{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--blue)}.format-choice.selected{border-color:#0065d9;background:#0065d9;color:#fff}.settings-fields > .format-note{margin:6px 0 0}
