@@ -27,3 +27,6 @@ select[data-field]{font-size:16px;min-height:48px;cursor:pointer}select:focus-vi
 .seat-person.seat-arrived,.seat-arrived-key{background:#dcf5e5;color:#176338}.seat-arrived-key{display:inline-block;border-radius:5px;padding:2px 5px}@media(prefers-color-scheme:dark){.seat-person.seat-arrived,.seat-arrived-key{background:#204b35;color:#b7f4ca}}
 
 .seat-heading-actions{gap:6px}.seat-pick,.seat-target{width:100%;min-height:44px;cursor:pointer}.seat-pick{border:2px solid var(--blue);margin:0}.seat-target{padding:2px;border:2px dashed var(--blue);border-radius:8px;background:transparent;color:inherit}.seat-selected{outline:2px solid var(--blue);outline-offset:-2px}.seat-target .seat-person{margin:0}.seat-target:active,.seat-pick:active{opacity:.65}
+
+/* Quick attendance actions on the progress screen. */
+.late-tap{min-height:44px;color:var(--orange);border:1px solid currentColor;background:var(--card);padding:8px 12px}.late-tap[aria-expanded="true"]{background:var(--soft);outline:2px solid var(--orange);outline-offset:-2px}.late-options{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.late-options .grid{margin-top:10px;gap:8px}.late-options .wide{min-height:44px}
