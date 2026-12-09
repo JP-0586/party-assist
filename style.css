@@ -30,3 +30,6 @@ select[data-field]{font-size:16px;min-height:48px;cursor:pointer}select:focus-vi
 
 /* Quick attendance actions on the progress screen. */
 .late-tap{min-height:44px;color:var(--orange);border:1px solid currentColor;background:var(--card);padding:8px 12px}.late-tap[aria-expanded="true"]{background:var(--soft);outline:2px solid var(--orange);outline-offset:-2px}.late-options{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.late-options .grid{margin-top:10px;gap:8px}.late-options .wide{min-height:44px}
+
+/* Long-press drag; scroll remains available from seat numbers, gaps and empty cells. */
+.seat-draggable{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;min-height:36px;display:flex;align-items:center;justify-content:center}.drag-source{opacity:.35}.drag-allowed{outline:1px dashed var(--blue);outline-offset:-3px;border-radius:7px}.drag-over{background:var(--soft);outline:3px solid var(--blue);outline-offset:-3px}.drag-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);padding:10px 24px;box-shadow:0 4px 18px #0004;outline:2px solid var(--blue);margin:0;white-space:nowrap}.seat-dragging{user-select:none;-webkit-user-select:none}
