@@ -39,3 +39,9 @@ select[data-field]{font-size:16px;min-height:48px;cursor:pointer}select:focus-vi
 /* Match attendance status headings to the notes page, including dark mode. */
 .line.late > small,.line.noshow > small,.line.arrived > small,.line.late .late-tap,.line.noshow .late-tap,.line.arrived .late-tap{color:inherit}
 .line.late .late-tap[aria-expanded="true"],.line.noshow .late-tap[aria-expanded="true"],.line.arrived .late-tap[aria-expanded="true"]{outline-color:currentColor}
+
+/* Global countdown warning: only the body canvas changes; keep card and theme colors. */
+body.timer-page-warn{background:#ffad42;min-height:100vh}
+body.timer-page-warn header,body.timer-page-warn main>h1,body.timer-page-warn .settings-heading>h1{color:#382000}
+body.timer-page-warn header .brand span{color:#174d87}
+body.timer-page-warn #context,body.timer-page-warn main>p.muted{color:#382000}
