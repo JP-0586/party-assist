@@ -67,3 +67,7 @@ html.memo-open{overflow:hidden}#memoDialog{position:fixed;inset:0;width:100%;max
 @keyframes memoPopIn{0%{transform:scale(.82);opacity:0;border-radius:24px}72%{transform:scale(1.025);opacity:1;border-radius:8px}100%{transform:scale(1);opacity:1;border-radius:0}}
 @keyframes memoPopOut{0%{transform:scale(1);opacity:1;border-radius:0}20%{transform:scale(1.015);opacity:1}100%{transform:scale(.82);opacity:0;border-radius:24px}}
 @media(prefers-reduced-motion:reduce){#memoDialog[open],#memoDialog[open].memo-closing{animation:none}}
+
+/* Keep the memo panel header in sync with the global countdown warning. */
+body.timer-page-warn .memo-dialog-head{background:#ffad42;color:#382000}
+body.timer-page-warn .memo-dialog-head h1{color:#382000}
