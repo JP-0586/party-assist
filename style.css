@@ -71,3 +71,4 @@ html.memo-open{overflow:hidden}#memoDialog{position:fixed;inset:0;width:100%;max
 /* Keep the memo panel header in sync with the global countdown warning. */
 body.timer-page-warn .memo-dialog-head{background:#ffad42;color:#382000}
 body.timer-page-warn .memo-dialog-head h1{color:#382000}
+.seat-number{min-height:36px;min-width:34px;padding:4px 6px;border:1px solid var(--line);background:var(--soft);color:var(--blue);touch-action:manipulation}.seat-number:disabled{opacity:1;background:transparent;border-color:transparent;color:var(--text)}.seat-blocked th,.seat-blocked td{background:var(--line);color:var(--muted)}.seat-blocked .seat-number{background:var(--muted);color:var(--card);border-color:transparent}.seat-blocked td{font-size:13px;font-weight:650;letter-spacing:.06em}
