@@ -74,8 +74,8 @@ body.timer-page-warn .memo-dialog-head h1{color:#382000}
 .seat-number{min-height:36px;min-width:34px;padding:4px 6px;border:1px solid var(--line);background:var(--soft);color:var(--blue);touch-action:manipulation}.seat-number:disabled{opacity:1;background:transparent;border-color:transparent;color:var(--text)}.seat-blocked th,.seat-blocked td,.seat-table td.seat-vacant{background:var(--line);color:var(--muted)}.seat-blocked .seat-number{background:var(--muted);color:var(--card);border-color:transparent}.seat-blocked td{font-size:13px;font-weight:650;letter-spacing:.06em}
 
 /* Assigned seats of absent participants use the same status colors as operation notes. */
-.seat-person.seat-late,.seat-late-key{background:var(--orange);color:#fff}
-.seat-person.seat-noshow,.seat-noshow-key{background:var(--red);color:#fff}
+.seat-person.seat-late,.seat-late-key{background:transparent;color:var(--orange);box-shadow:inset 0 0 0 2px var(--orange)}
+.seat-person.seat-noshow,.seat-noshow-key{background:transparent;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 .seat-late-key,.seat-noshow-key{display:inline-block;border-radius:5px;padding:2px 5px}
 
 
