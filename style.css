@@ -72,3 +72,9 @@ html.memo-open{overflow:hidden}#memoDialog{position:fixed;inset:0;width:100%;max
 body.timer-page-warn .memo-dialog-head{background:#ffad42;color:#382000}
 body.timer-page-warn .memo-dialog-head h1{color:#382000}
 .seat-number{min-height:36px;min-width:34px;padding:4px 6px;border:1px solid var(--line);background:var(--soft);color:var(--blue);touch-action:manipulation}.seat-number:disabled{opacity:1;background:transparent;border-color:transparent;color:var(--text)}.seat-blocked th,.seat-blocked td,.seat-table td.seat-vacant{background:var(--line);color:var(--muted)}.seat-blocked .seat-number{background:var(--muted);color:var(--card);border-color:transparent}.seat-blocked td{font-size:13px;font-weight:650;letter-spacing:.06em}
+
+/* Assigned seats of absent participants use the same status colors as operation notes. */
+.seat-person.seat-late,.seat-late-key{background:#fff0d9;color:var(--orange)}
+.seat-person.seat-noshow,.seat-noshow-key{background:#fce5e7;color:var(--red)}
+.seat-late-key,.seat-noshow-key{display:inline-block;border-radius:5px;padding:2px 5px}
+@media(prefers-color-scheme:dark){.seat-person.seat-late,.seat-late-key{background:#503819;color:var(--orange)}.seat-person.seat-noshow,.seat-noshow-key{background:#50252d;color:var(--red)}}
