@@ -100,5 +100,8 @@ html.memo-open #memoDialog[open]{overflow:clip;transform:none;bottom:auto}
 #memoDialog[open]::backdrop{background:var(--bg)}
 body.timer-page-warn #memoDialog[open]::backdrop{background:#ffad42}
 #memoDialog .memo-dialog-head{z-index:3;flex-shrink:0}
-#memoDialog .memo-dialog-content{padding-bottom:calc(20px + env(safe-area-inset-bottom) + var(--memo-focus-reserve,0px))}
+#memoDialog .memo-dialog-content{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 
+
+/* Keep header dimensions stable when the keyboard changes viewport media queries. */
+#memoDialog .memo-dialog-head{padding-top:var(--memo-head-pad-top,calc(10px + env(safe-area-inset-top)));padding-bottom:var(--memo-head-pad-bottom,10px)}
