@@ -92,3 +92,14 @@ html.memo-open #memoDialog{top:var(--memo-view-top,0px);bottom:auto;height:var(-
 /* Keep the free note within the keyboard-adjusted dialog viewport. */
 #memoDialog #freeOverlay{scroll-margin-top:8px;scroll-margin-bottom:12px}
 html.memo-open #memoDialog{scroll-behavior:auto;overflow-anchor:none}
+
+/* Keyboard editing layout: place the existing textarea directly below the header. */
+#memoKeyboardDone{display:none}
+#memoDialog[open].memo-note-editing:not(.memo-closing){animation:none;transform:none;scroll-padding:0;overflow-y:auto}
+#memoDialog.memo-note-editing .memo-dialog-content{padding-top:8px;padding-bottom:8px}
+#memoDialog.memo-note-editing .memo-dialog-content > :not(.memo-register-card){display:none}
+#memoDialog.memo-note-editing .memo-register-card > :not(.free-note-label):not(#freeOverlay):not(small):not(#memoKeyboardDone){display:none}
+#memoDialog.memo-note-editing .memo-register-card .free-note-label{margin-top:0}
+#memoDialog.memo-note-editing #freeOverlay{height:clamp(80px,calc(var(--memo-view-height,100dvh) - 180px),132px);min-height:80px;max-height:132px;scroll-margin:0}
+#memoDialog.memo-note-editing #memoKeyboardDone{display:block;width:100%;margin-top:6px;min-height:36px;padding:5px}
+#memoDialog.memo-note-editing .memo-dialog-head{padding-top:6px;padding-bottom:6px}
