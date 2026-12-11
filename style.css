@@ -83,3 +83,8 @@ body.timer-page-warn .memo-dialog-head h1{color:#382000}
 .seat-legend{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px}
 .memo-manage-card:has(h2.late) .line strong{color:var(--orange)}
 .memo-manage-card:has(h2.noshow) .line strong{color:var(--red)}
+
+/* iOS keyboard: freeze the page, allow scrolling only inside the modal. */
+html.memo-open{overflow:hidden;overscroll-behavior:none}
+html.memo-open body{position:fixed;top:var(--memo-scroll-top,0px);left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
+html.memo-open #memoDialog{top:var(--memo-view-top,0px);bottom:auto;height:var(--memo-view-height,100dvh);overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-padding-top:80px;scroll-padding-bottom:20px}
