@@ -92,6 +92,4 @@ html.memo-open #memoDialog[open]{display:flex;flex-direction:column;position:fix
 #memoDialog .memo-dialog-head{position:relative;top:auto;flex:none}
 #memoDialog .memo-dialog-content{flex:1 1 auto;min-height:0;width:100%;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-anchor:none;scroll-behavior:auto;scroll-padding:10px}
 #memoDialog #freeOverlay{scroll-margin:10px 0;touch-action:pan-y}
-#memoKeyboardDone{display:none}
 #memoDialog[open].memo-note-editing:not(.memo-closing){animation:none;transform:none}
-#memoDialog.memo-note-editing #memoKeyboardDone{display:block;width:100%;margin-top:6px;min-height:36px;padding:5px}
