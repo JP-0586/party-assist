@@ -88,3 +88,7 @@ body.timer-page-warn .memo-dialog-head h1{color:#382000}
 html.memo-open{overflow:hidden;overscroll-behavior:none}
 html.memo-open body{position:fixed;top:var(--memo-scroll-top,0px);left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
 html.memo-open #memoDialog{top:var(--memo-view-top,0px);bottom:auto;height:var(--memo-view-height,100dvh);overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-padding-top:80px;scroll-padding-bottom:20px}
+
+/* Keep the free note within the keyboard-adjusted dialog viewport. */
+#memoDialog #freeOverlay{scroll-margin-top:8px;scroll-margin-bottom:12px}
+html.memo-open #memoDialog{scroll-behavior:auto;overflow-anchor:none}
