@@ -38,7 +38,7 @@ function script(key,round=0){const vars=scriptVars(round);return esc(scriptStore
 function btn(text,action,cls='',disabled=false){return `<button class="${cls}" data-act="${esc(action)}" ${disabled?'disabled':''}>${esc(text)}</button>`}
 const icons={progress:'<circle cx="12" cy="13" r="8"/><path d="M12 9v5l3 2M9 2h6M12 2v3"/>',schedule:'<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>',scripts:'<path d="M5 3h10l4 4v14H5zM9 11h6M9 15h6"/>',notes:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
 function render(){cancelSeatDrag();tick();if(tab!=='progress'||s.stage==='prep'||s.finished)seatMoveMode=false;if(tab!=='progress'||!['late','arrived','noshow'].includes(s.status[lateChoice]))lateChoice=null;$('context').textContent=`${venues[s.config.venue].name} ｜ ${s.config.booth||'ブース未設定'} ｜ ${formatName()} ｜ 男性${s.config.male}・女性${s.config.female}`;$('nav').innerHTML=Object.entries({progress:'進行',schedule:'予定',scripts:'台本',settings:'設定'}).map(([k,v])=>`<button data-act="tab:${k}" class="${tab===k?'active':''}" aria-current="${tab===k?'page':'false'}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${v}</button>`).join('');$('main').innerHTML=(['progress','schedule'].includes(tab)?provisionalNote():'')+({progress,schedule,scripts,settings}[tab])();save();updateTimer()}
-function settings(){const c=s.config,locked=s.stage==='timer';return `<div class="settings-heading"><h1>パーティー設定</h1><select aria-label="店舗" data-field="venue" ${locked?'disabled':''}>${Object.entries(venues).map(([key,venue])=>`<option value="${key}" ${c.venue===key?'selected':''}>${venue.name}</option>`).join('')}</select></div><section class="card settings-fields"><label>開催時間</label>${eventTimeFields(c,locked)}<label>開催ブース</label><div class="grid" role="group" aria-label="開催ブース">${venues[c.venue].booths.map((b,i)=>`<button data-act="booth:${i}" aria-pressed="${c.booth===b}" class="booth-choice ${c.venue==='resort'?'booth-neutral':i?'booth-orange':'booth-blue'} ${c.booth===b?'chosen':''}" ${locked?'disabled':''}>${c.booth===b?'✓ ':''}${b}</button>`).join('')}</div><label>パーティー形式</label><div class="grid" role="group" aria-label="パーティー形式">${['single','multiple'].map((f,i)=>`<button data-act="format:${f}" aria-pressed="${c.format===f}" class="format-choice ${c.format===f?'selected':''}" ${locked||s.stage!=='prep'&&!s.finished?'disabled':''}>${c.format===f?'✓ ':''}${i?'複数':'シングル'}</button>`).join('')}</div>${workflow().provisional?'<p class="muted format-note">シングルの工程は仮設定です（複数と同じ順序）。台本は共通です。</p>':''}${!locked&&s.stage!=='prep'&&!s.finished?'<p class="muted format-note">形式は準備段階で変更できます。</p>':''}<div class="grid">${numberField('男性人数','male',c.male,4,12,locked)}${numberField('女性人数','female',c.female,4,12,locked)}</div><label>トーク回数</label><div class="round-stepper" role="group" aria-label="トーク回数">${btn('−','round:-1','round-button',locked||rounds()<=4)}<strong class="round-value">${rounds()}<small>回</small></strong>${btn('＋','round:1','round-button',locked||rounds()>=12)}</div>${rounds()<activeSeats(c,s.blocked).length?'<p class="notice">使用席数を下回っています。</p>':''}<p class="muted">トーク回数の変更時に時間を自動設定します。時間は手動でも変更できます。</p><label>トークタイム</label>${timeFields('talk',c.talk,locked)}<label>メモタイム</label>${timeFields('memo',c.memo,locked)}${workflow().ready?`<p class="muted">第${Math.ceil(rounds()/2)}回終了後にメモタイム<br>連続タイマー合計 ${fmt(rounds()*c.talk+c.memo)}</p>`:''}${locked?'<p class="muted">連続タイマー中は設定を固定しています。</p>':''}${btn('進行画面へ','tab:progress','primary wide')}</section><section class="card"><h2>パーティーのリセット</h2><p class="muted">進行・運営メモを消去します。台本と設定は維持します。</p>${btn('新しいパーティー','reset','danger wide')}</section><section class="card"><h2>アプリ情報</h2><p>Ver.1.60</p><p class="muted">更新しても台本・メモは維持します。</p>${btn('最新版を確認・再読み込み','update','primary wide',locked)}<p id="updateStatus" class="muted" role="status"></p></section><p class="muted">端末内保存のみ。機密情報は入力しないでください。</p>`}
+function settings(){const c=s.config,locked=s.stage==='timer';return `<div class="settings-heading"><h1>パーティー設定</h1><select aria-label="店舗" data-field="venue" ${locked?'disabled':''}>${Object.entries(venues).map(([key,venue])=>`<option value="${key}" ${c.venue===key?'selected':''}>${venue.name}</option>`).join('')}</select></div><section class="card settings-fields"><label>開催時間</label>${eventTimeFields(c,locked)}<label>開催ブース</label><div class="grid" role="group" aria-label="開催ブース">${venues[c.venue].booths.map((b,i)=>`<button data-act="booth:${i}" aria-pressed="${c.booth===b}" class="booth-choice ${c.venue==='resort'?'booth-neutral':i?'booth-orange':'booth-blue'} ${c.booth===b?'chosen':''}" ${locked?'disabled':''}>${c.booth===b?'✓ ':''}${b}</button>`).join('')}</div><label>パーティー形式</label><div class="grid" role="group" aria-label="パーティー形式">${['single','multiple'].map((f,i)=>`<button data-act="format:${f}" aria-pressed="${c.format===f}" class="format-choice ${c.format===f?'selected':''}" ${locked||s.stage!=='prep'&&!s.finished?'disabled':''}>${c.format===f?'✓ ':''}${i?'複数':'シングル'}</button>`).join('')}</div>${workflow().provisional?'<p class="muted format-note">シングルの工程は仮設定です（複数と同じ順序）。台本は共通です。</p>':''}${!locked&&s.stage!=='prep'&&!s.finished?'<p class="muted format-note">形式は準備段階で変更できます。</p>':''}<div class="grid">${numberField('男性人数','male',c.male,4,12,locked)}${numberField('女性人数','female',c.female,4,12,locked)}</div><label>トーク回数</label><div class="round-stepper" role="group" aria-label="トーク回数">${btn('−','round:-1','round-button',locked||rounds()<=4)}<strong class="round-value">${rounds()}<small>回</small></strong>${btn('＋','round:1','round-button',locked||rounds()>=12)}</div>${rounds()<activeSeats(c,s.blocked).length?'<p class="notice">使用席数を下回っています。</p>':''}<p class="muted">トーク回数の変更時に時間を自動設定します。時間は手動でも変更できます。</p><label>トークタイム</label>${timeFields('talk',c.talk,locked)}<label>メモタイム</label>${timeFields('memo',c.memo,locked)}${workflow().ready?`<p class="muted">第${Math.ceil(rounds()/2)}回終了後にメモタイム<br>連続タイマー合計 ${fmt(rounds()*c.talk+c.memo)}</p>`:''}${locked?'<p class="muted">連続タイマー中は設定を固定しています。</p>':''}${btn('進行画面へ','tab:progress','primary wide')}</section><section class="card"><h2>パーティーのリセット</h2><p class="muted">進行・運営メモを消去します。台本と設定は維持します。</p>${btn('新しいパーティー','reset','danger wide')}</section><section class="card"><h2>アプリ情報</h2><p>Ver.1.61</p><p class="muted">更新しても台本・メモは維持します。</p>${btn('最新版を確認・再読み込み','update','primary wide',locked)}<p id="updateStatus" class="muted" role="status"></p></section><p class="muted">端末内保存のみ。機密情報は入力しないでください。</p>`}
 function numberField(label,key,value,min,max,locked,hideLabel=false){const id='field-'+key;const unit=key==='male'||key==='female'?'名':key.endsWith('Min')?'分':'秒';return `<div>${hideLabel?'':`<label for="${id}">${label}</label>`}<select id="${id}" ${hideLabel?`aria-label="${key.startsWith('talk')?'トークタイム':'メモタイム'}の${label}"`:''} data-field="${key}" ${locked?'disabled':''}>${(key.endsWith('Sec')?[0,30]:Array.from({length:max-min+1},(_,i)=>min+i)).concat((key.endsWith('Sec')?[0,30]:Array.from({length:max-min+1},(_,i)=>min+i)).includes(Number(value))?[]:[Number(value)]).map(n=>`<option value="${n}" ${n===Number(value)?'selected':''} ${(key.endsWith('Sec')?![0,30].includes(n):n<min||n>max)?'disabled':''}>${n}${unit}</option>`).join('')}</select></div>`}
 function eventTimeFields(c,locked){const field=(key,label,values,unit)=>`<div><select aria-label="開催時間の${label}" id="field-${key}" data-field="${key}" ${locked?'disabled':''}>${values.map(n=>`<option value="${n}" ${n===Number(c[key])?'selected':''}>${unit==='分'?String(n).padStart(2,'0'):n}${unit}</option>`).join('')}</select></div>`;return `<div class="grid">${field('eventHour','時',Array.from({length:24},(_,i)=>i),'時')}${field('eventMinute','分',[0,10,20,30,40,50],'分')}</div>`}
 function timeFields(key,value,locked){return `<div class="grid">${numberField('分',key+'Min',Math.floor(value/60),1,key==='talk'?20:10,locked,true)}${numberField('秒',key+'Sec',value%60,0,30,locked,true)}</div>`}
@@ -142,7 +142,7 @@ function updateTimer(){const active=s.stage==='timer';const sec=active?seconds()
 async function wake(){if(lock||lockPending||s.stage!=='timer'||s.run===null||document.hidden||!navigator.wakeLock)return;lockPending=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;updateTimer()});if(s.stage!=='timer'||s.run===null)release()}catch(e){}finally{lockPending=false;updateTimer()}}
 function release(){if(lock){lock.release().catch(()=>{});lock=null}}
 // Lock the background independently of the visual viewport and scroll only the panel content.
-let memoScrollLock=null,memoViewportFrame=0,memoFocusTimer=0,memoEnsureNote=false,memoInitialHeight=0,memoWatchUntil=0;
+let memoScrollLock=null,memoViewportFrame=0,memoFocusTimer=0,memoEnsureNote=false,memoInitialHeight=0,memoWatchUntil=0,memoPreFocusUntil=0;
 const memoScroller=()=>$('memoDialogContent');
 function lockMemoScroll(){
  if(memoScrollLock)return;
@@ -167,15 +167,41 @@ function applyMemoViewport(){
  memoViewportFrame=0;if(!memoScrollLock)return;
  const d=$('memoDialog'),vv=window.visualViewport;
  const valid=vv&&vv.scale<=1.05&&Number.isFinite(vv.height)&&vv.height>100;
- const height=valid?vv.height:window.innerHeight;
+ const actual=valid?vv.height:window.innerHeight;
  const top=valid&&Number.isFinite(vv.offsetTop)?Math.max(0,vv.offsetTop):0;
- // Fixed shell uses layout-viewport coordinates, never the moving body rectangle.
+ // Reserve space before native focus so WebKit does not pan the whole page.
+ if(memoInitialHeight-actual>60)memoPreFocusUntil=0;
+ const pending=performance.now()<memoPreFocusUntil;
+ const height=pending?Math.min(actual,Math.max(210,memoInitialHeight*.53)):actual;
  const h=`${Math.round(height)}px`,t=`${Math.round(top)}px`;
  if(d.style.getPropertyValue('--memo-view-height')!==h)d.style.setProperty('--memo-view-height',h);
  if(d.style.getPropertyValue('--memo-view-top')!==t)d.style.setProperty('--memo-view-top',t);
- if(memoInitialHeight-height>40||navigator.maxTouchPoints===0)revealMemoNote();
- if(performance.now()<memoWatchUntil)syncMemoViewport();
+ if(pending||memoInitialHeight-actual>40||navigator.maxTouchPoints===0)revealMemoNote();
+ if(performance.now()<memoWatchUntil||pending)syncMemoViewport();
 }
+function prepareMemoNote(field){
+ if(!memoScrollLock||document.activeElement===field)return;
+ memoPreFocusUntil=performance.now()+1000;
+ memoEnsureNote=true;
+ const d=$('memoDialog'),sc=memoScroller();
+ d.style.setProperty('--memo-view-height',`${Math.round(Math.max(210,memoInitialHeight*.53))}px`);
+ // Place the field in the upper half before asking iOS to show its keyboard.
+ const r=field.getBoundingClientRect(),v=sc.getBoundingClientRect();
+ sc.scrollTop+=Math.max(0,r.bottom-v.bottom+12);
+ field.focus({preventScroll:true});
+ watchMemoViewport();
+}
+// iOS requires focus in a trusted touch gesture to summon the keyboard.
+let memoNoteTap=null;
+$('memoDialog').addEventListener('touchstart',e=>{
+ const t=e.touches[0];memoNoteTap=e.target.id==='freeOverlay'&&document.activeElement!==e.target&&t?{x:t.clientX,y:t.clientY,field:e.target}:null;
+},{passive:true});
+$('memoDialog').addEventListener('touchend',e=>{
+ const tap=memoNoteTap,t=e.changedTouches[0];memoNoteTap=null;
+ if(!tap||!t||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10||!e.cancelable)return;
+ e.preventDefault();prepareMemoNote(tap.field);
+},{passive:false});
+$('memoDialog').addEventListener('touchcancel',()=>{memoNoteTap=null},{passive:true});
 function syncMemoViewport(){
  if(!memoScrollLock||memoViewportFrame)return;
  memoViewportFrame=requestAnimationFrame(applyMemoViewport);
@@ -186,7 +212,7 @@ function watchMemoViewport(){
  syncMemoViewport();
 }
 function endMemoNoteEdit(){
- clearMemoFocusTimers();memoEnsureNote=false;$('memoDialog').classList.remove('memo-note-editing');watchMemoViewport();
+ clearMemoFocusTimers();memoPreFocusUntil=0;memoEnsureNote=false;$('memoDialog').classList.remove('memo-note-editing');watchMemoViewport();
 }
 $('memoDialog').addEventListener('focusin',e=>{
  if(e.target.id!=='freeOverlay')return;
@@ -214,7 +240,7 @@ document.addEventListener('touchmove',e=>{
 },{passive:false});
 function unlockMemoScroll(){
  if(!memoScrollLock)return;
- const pos=memoScrollLock;memoScrollLock=null;clearMemoFocusTimers();memoEnsureNote=false;cancelAnimationFrame(memoViewportFrame);memoViewportFrame=0;memoInitialHeight=0;memoWatchUntil=0;
+ const pos=memoScrollLock;memoScrollLock=null;clearMemoFocusTimers();memoEnsureNote=false;cancelAnimationFrame(memoViewportFrame);memoViewportFrame=0;memoInitialHeight=0;memoWatchUntil=0;memoPreFocusUntil=0;
  $('appPage').inert=false;
  document.documentElement.classList.remove('memo-open');document.body.style.removeProperty('--memo-scroll-top');
  const d=$('memoDialog');d.classList.remove('memo-note-editing');d.style.removeProperty('--memo-view-top');d.style.removeProperty('--memo-view-height');d.style.removeProperty('--memo-head-pad-top');d.style.removeProperty('--memo-head-pad-bottom');
