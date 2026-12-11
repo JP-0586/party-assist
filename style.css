@@ -108,6 +108,6 @@ body.timer-page-warn #memoDialog[open]::backdrop{background:#ffad42}
 
 /* Ordinary overlay: avoid Safari native dialog repositioning during keyboard changes. */
 #memoDialog[hidden]{display:none!important}
-html.memo-open #appPage{visibility:hidden}
-html.memo-open #memoDialog[open]{position:absolute;z-index:100;left:0;right:0;top:var(--memo-view-top,0px);bottom:auto;outline:none;overflow:hidden;isolation:isolate}
+html.memo-open #appPage{visibility:visible}
+html.memo-open #memoDialog[open]{position:fixed;z-index:100;left:0;right:0;top:0;bottom:auto;outline:none;overflow:hidden;isolation:isolate;transform:translate3d(0,var(--memo-view-top,0px),0);backface-visibility:hidden}
 #memoDialog .memo-dialog-content{min-height:0;overscroll-behavior-y:contain}
