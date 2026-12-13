@@ -139,3 +139,5 @@ html.memo-open body.timer-page-warn{background:#ffad42}
 .booth-arabian,.booth-seaside{font-size:clamp(12px,3.5vw,16px);padding-inline:5px}
 
 .conditional-editor{padding:12px 0;border-bottom:1px solid var(--line,#8885)}.conditional-editor:last-child{border-bottom:0}.conditional-editor h3{font-size:15px;margin:0 0 6px}.conditional-editor code{overflow-wrap:anywhere}.conditional-editor textarea{width:100%;box-sizing:border-box}
+
+.script .script-red,.script .script-red mark{color:#FF0000}
