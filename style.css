@@ -137,3 +137,5 @@ html.memo-open body.timer-page-warn{background:#ffad42}
 .booth-arabian{color:#94600a;border-color:#d6ae58;background:#fff5df}.booth-arabian.chosen{background:#c18a27;border-color:#c18a27;color:#211600}.booth-seaside{color:#006e79;border-color:#64bfc5;background:#e3f8f8}.booth-seaside.chosen{background:#007f87;border-color:#007f87;color:#fff}
 @media(prefers-color-scheme:dark){.booth-arabian{color:#f0c66d;border-color:#9b7637;background:#382b17}.booth-seaside{color:#88e2e2;border-color:#378b90;background:#143639}.booth-arabian.chosen{background:#c18a27;color:#211600;border-color:#c18a27}.booth-seaside.chosen{background:#007f87;color:#fff;border-color:#007f87}}
 .booth-arabian,.booth-seaside{font-size:clamp(12px,3.5vw,16px);padding-inline:5px}
+
+.conditional-editor{padding:12px 0;border-bottom:1px solid var(--line,#8885)}.conditional-editor:last-child{border-bottom:0}.conditional-editor h3{font-size:15px;margin:0 0 6px}.conditional-editor code{overflow-wrap:anywhere}.conditional-editor textarea{width:100%;box-sizing:border-box}
