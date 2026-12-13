@@ -115,3 +115,14 @@ html.memo-open #memoDialog[open]{position:fixed;z-index:100;left:0;right:0;top:v
 /* Keep an opaque stationary surface behind the panel during native keyboard transitions. */
 html.memo-open,html.memo-open body{background:var(--bg)}
 html.memo-open body.timer-page-warn{background:#ffad42}
+
+/* Independent script books; only the page content turns. */
+.script-format-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:12px;box-shadow:0 3px 10px #00000010}
+.script-format-bar button{background:transparent;color:var(--muted)}
+.script-format-bar button.selected{background:#0065d9;color:#fff}
+#scriptPages{transform-origin:50% 0;min-width:0}
+#scriptPages.turn-left{animation:script-turn-left .32s cubic-bezier(.22,.8,.25,1) both}
+#scriptPages.turn-right{animation:script-turn-right .32s cubic-bezier(.22,.8,.25,1) both}
+@keyframes script-turn-left{from{transform:perspective(1000px) translateX(-20px) rotateY(12deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes script-turn-right{from{transform:perspective(1000px) translateX(20px) rotateY(-12deg);opacity:.2}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#scriptPages.turn-left,#scriptPages.turn-right{animation:none}}
