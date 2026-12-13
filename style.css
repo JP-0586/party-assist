@@ -141,3 +141,12 @@ html.memo-open body.timer-page-warn{background:#ffad42}
 .conditional-editor{padding:12px 0;border-bottom:1px solid var(--line,#8885)}.conditional-editor:last-child{border-bottom:0}.conditional-editor h3{font-size:15px;margin:0 0 6px}.conditional-editor code{overflow-wrap:anywhere}.conditional-editor textarea{width:100%;box-sizing:border-box}
 
 .script .script-red,.script .script-red mark{color:#FF0000}
+
+/* Tap-to-copy variable tokens */
+[data-copy-variable]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.variable-examples tr[data-copy-variable]:active td,.conditional-editor code[data-copy-variable]:active{background:rgba(0,122,255,.12)}
+.conditional-editor code[data-copy-variable]{display:inline-block;padding:4px 2px;color:var(--blue)}
+[data-copy-variable]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#variableCopyToast{position:fixed;z-index:9999;left:50%;bottom:calc(85px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 16px;border-radius:12px;background:#252525;color:#fff;font-size:13px;line-height:1.4;text-align:center;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+#variableCopyToast.visible{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#variableCopyToast{transition:none}}
