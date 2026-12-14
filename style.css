@@ -150,3 +150,5 @@ html.memo-open body.timer-page-warn{background:#ffad42}
 #variableCopyToast{position:fixed;z-index:9999;left:50%;bottom:calc(85px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 16px;border-radius:12px;background:#252525;color:#fff;font-size:13px;line-height:1.4;text-align:center;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 #variableCopyToast.visible{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){#variableCopyToast{transition:none}}
+
+.duration-settings{margin-top:14px}.duration-settings select{min-width:0}
