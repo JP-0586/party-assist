@@ -108,7 +108,11 @@ body.timer-page-warn #memoDialog[open]::backdrop{background:#ffad42}
 
 /* Ordinary overlay: avoid Safari native dialog repositioning during keyboard changes. */
 #memoDialog[hidden]{display:none!important}
-html.memo-open #appPage{visibility:hidden}
+/* Keep the normal document painted beneath the opaque overlay. Hiding the
+   entire page can leave the standalone iOS chrome with a stale canvas sample.
+   Interaction remains disabled by inert, pointer-events and scroll locking. */
+html.memo-open #appPage{visibility:visible;background:inherit}
+html.memo-open #appPage>header{background:inherit}
 html.memo-open #memoDialog[open]{position:fixed;z-index:100;left:0;right:0;top:var(--memo-view-top,0px);bottom:auto;outline:none;overflow:clip;transform:none}
 #memoDialog .memo-dialog-content{min-height:0;overscroll-behavior-y:contain}
 
@@ -193,8 +197,3 @@ html{background:var(--bg)}
 html.timer-page-warn,html.memo-open.timer-page-warn{background:#ffad42}
 html.timer-page-critical,html.memo-open.timer-page-critical{background:#ff0000}
 
-
-/* The fixed memo shell shares the document canvas rather than masking it with a second opaque surface. */
-html.memo-open #memoDialog[open]{background:transparent}
-html.memo-open.timer-page-warn #memoDialog .memo-dialog-head,
-html.memo-open.timer-page-critical #memoDialog .memo-dialog-head{background:transparent}
