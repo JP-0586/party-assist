@@ -87,9 +87,9 @@ body.timer-page-warn .memo-dialog-head h1{color:#382000}
 .memo-manage-card:has(h2.noshow) .line strong{color:var(--red)}
 
 /* Keep the background page frozen while the modal owns its own scroll area. */
-html.memo-open{overflow:hidden;overscroll-behavior:none}
-html.memo-open body{overflow:hidden;overscroll-behavior:none;min-height:100vh}
-html.memo-open #appPage{pointer-events:none}
+html.memo-open{overflow:hidden;overscroll-behavior:none;height:100%}
+html.memo-open body{position:fixed;inset:0;width:100%;height:100%;padding:0;overflow:hidden;overscroll-behavior:none}
+html.memo-open #appPage{position:fixed;top:var(--memo-scroll-top,0px);left:0;right:0;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none}
 html.memo-open #memoDialog[open]{display:flex;flex-direction:column;position:fixed;inset:auto;left:0;top:var(--memo-view-top,0px);width:100%;height:var(--memo-view-height,100dvh);max-height:none;overflow:hidden;overscroll-behavior:none;scroll-behavior:auto}
 #memoDialog .memo-dialog-head{position:relative;top:auto;flex:none}
 #memoDialog .memo-dialog-content{flex:1 1 auto;min-height:0;width:100%;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-anchor:none;scroll-behavior:auto;scroll-padding:10px}
@@ -108,11 +108,7 @@ body.timer-page-warn #memoDialog[open]::backdrop{background:#ffad42}
 
 /* Ordinary overlay: avoid Safari native dialog repositioning during keyboard changes. */
 #memoDialog[hidden]{display:none!important}
-/* Keep the normal document painted beneath the opaque overlay. Hiding the
-   entire page can leave the standalone iOS chrome with a stale canvas sample.
-   Interaction remains disabled by inert, pointer-events and scroll locking. */
-html.memo-open #appPage{visibility:visible;background:inherit}
-html.memo-open #appPage>header{background:inherit}
+html.memo-open #appPage{visibility:hidden}
 html.memo-open #memoDialog[open]{position:fixed;z-index:100;left:0;right:0;top:var(--memo-view-top,0px);bottom:auto;outline:none;overflow:clip;transform:none}
 #memoDialog .memo-dialog-content{min-height:0;overscroll-behavior-y:contain}
 
@@ -191,16 +187,3 @@ html.floating-timer-other header{padding-top:calc(22px + var(--floating-timer-he
 #memoMiniTimerDigits{font-size:25px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 .memo-mini-state{font-size:10px}
 .memo-mini-state:empty{display:none}
-
-/* Keep the root canvas (including iOS safe areas) synchronized while the body is locked. */
-html{background:var(--bg)}
-html.timer-page-warn,html.memo-open.timer-page-warn{background:#ffad42}
-html.timer-page-critical,html.memo-open.timer-page-critical{background:#ff0000}
-
-
-/* Paint the top safe area independently of the scrollable memo panel.
-   Keep controls below this strip and never intercept touches. */
-#memoTopEdge{display:none;position:fixed;top:0;left:0;right:0;height:max(2px,env(safe-area-inset-top,0px));z-index:2147483647;pointer-events:none;background-color:var(--card)}
-html.memo-open #memoTopEdge{display:block}
-html.timer-page-warn #memoTopEdge{background-color:#ffad42}
-html.timer-page-critical #memoTopEdge{background-color:#ff0000}
