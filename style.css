@@ -162,3 +162,18 @@ body.timer-page-critical .memo-dialog-head,body.timer-page-critical .memo-dialog
 .timer.critical .muted{color:#fff}
 .timer.critical .track{background:#ffffff45}
 .timer.critical .track i{background:#fff}
+
+/* Compact countdown when the original timer has scrolled above the viewport. */
+.floating-timer{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--card);color:var(--text);border-bottom:1px solid var(--line);box-shadow:0 3px 12px #0002;pointer-events:none}
+.floating-timer[hidden],html.memo-open .floating-timer{display:none!important}
+.floating-timer-info{min-width:0;font-size:13px;font-weight:650;line-height:1.4}
+#floatingTimerState{font-size:11px;font-weight:400;color:var(--muted)}
+.floating-timer-digits{flex-shrink:0;font-size:32px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.15}
+.floating-timer.warn{background:#ffad42;border-color:#ffad42;color:#382000}
+.floating-timer.warn #floatingTimerState{color:#382000}
+.floating-timer.critical{background:#ff0000;border-color:#ff0000;color:#fff}
+.floating-timer.critical #floatingTimerState{color:#fff}
+
+/* Keep the sticky script switch below the compact countdown. */
+html.floating-timer-visible .script-format-bar{top:calc(env(safe-area-inset-top,0px) + var(--floating-timer-height,54px))}
+html.floating-timer-other header{padding-top:calc(22px + var(--floating-timer-height,54px))}
