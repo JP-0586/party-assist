@@ -192,3 +192,9 @@ html.floating-timer-other header{padding-top:calc(22px + var(--floating-timer-he
 html{background:var(--bg)}
 html.timer-page-warn,html.memo-open.timer-page-warn{background:#ffad42}
 html.timer-page-critical,html.memo-open.timer-page-critical{background:#ff0000}
+
+/* Standalone iOS: paint underneath the translucent native status bar. */
+:root{--status-surface:var(--bg)}
+:root.timer-page-warn{--status-surface:#ffad42}
+:root.timer-page-critical{--status-surface:#ff0000}
+#statusBarSurface{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--status-surface);z-index:1000;pointer-events:none;transform:translateZ(0)}
