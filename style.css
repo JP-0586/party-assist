@@ -193,3 +193,8 @@ html{background:var(--bg)}
 html.timer-page-warn,html.memo-open.timer-page-warn{background:#ffad42}
 html.timer-page-critical,html.memo-open.timer-page-critical{background:#ff0000}
 
+
+/* The fixed memo shell shares the document canvas rather than masking it with a second opaque surface. */
+html.memo-open #memoDialog[open]{background:transparent}
+html.memo-open.timer-page-warn #memoDialog .memo-dialog-head,
+html.memo-open.timer-page-critical #memoDialog .memo-dialog-head{background:transparent}
