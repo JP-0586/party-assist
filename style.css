@@ -152,3 +152,13 @@ html.memo-open body.timer-page-warn{background:#ffad42}
 @media(prefers-reduced-motion:reduce){#variableCopyToast{transition:none}}
 
 .duration-settings{margin-top:14px}.duration-settings select{min-width:0}
+
+/* Critical countdown: keep cards and navigation untouched. */
+body.timer-page-critical,html.memo-open body.timer-page-critical{background:#ff0000}
+body.timer-page-critical header,body.timer-page-critical main>h1,body.timer-page-critical .settings-heading>h1,body.timer-page-critical header .brand span,body.timer-page-critical #context,body.timer-page-critical main>p.muted{color:#fff}
+body.timer-page-critical #memoDialog,body.timer-page-critical .memo-dialog-head,body.timer-page-critical #memoDialog[open]::backdrop{background:#ff0000}
+body.timer-page-critical .memo-dialog-head,body.timer-page-critical .memo-dialog-head h1{color:#fff}
+.timer.critical{background:#ff0000;border-color:#ff0000;color:#fff}
+.timer.critical .muted{color:#fff}
+.timer.critical .track{background:#ffffff45}
+.timer.critical .track i{background:#fff}
