@@ -197,3 +197,10 @@ html{background:var(--bg)}
 html.timer-page-warn,html.memo-open.timer-page-warn{background:#ffad42}
 html.timer-page-critical,html.memo-open.timer-page-critical{background:#ff0000}
 
+
+/* Paint the top safe area independently of the scrollable memo panel.
+   Keep controls below this strip and never intercept touches. */
+#memoTopEdge{display:none;position:fixed;top:0;left:0;right:0;height:max(2px,env(safe-area-inset-top,0px));z-index:2147483647;pointer-events:none;background-color:var(--card)}
+html.memo-open #memoTopEdge{display:block}
+html.timer-page-warn #memoTopEdge{background-color:#ffad42}
+html.timer-page-critical #memoTopEdge{background-color:#ff0000}
