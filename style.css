@@ -153,11 +153,7 @@ html.memo-open body.timer-page-warn{background:#ffad42}
 
 .duration-settings{margin-top:14px}.duration-settings select{min-width:0}
 
-/* Critical countdown: keep cards and navigation untouched. */
-body.timer-page-critical,html.memo-open body.timer-page-critical{background:#ff0000}
-body.timer-page-critical header,body.timer-page-critical main>h1,body.timer-page-critical .settings-heading>h1,body.timer-page-critical header .brand span,body.timer-page-critical #context,body.timer-page-critical main>p.muted{color:#fff}
-body.timer-page-critical #memoDialog,body.timer-page-critical .memo-dialog-head,body.timer-page-critical #memoDialog[open]::backdrop{background:#ff0000}
-body.timer-page-critical .memo-dialog-head,body.timer-page-critical .memo-dialog-head h1{color:#fff}
+/* Critical countdown: only timers turn red; the page and memo header stay orange. */
 .timer.critical{background:#ff0000;border-color:#ff0000;color:#fff}
 .timer.critical .muted{color:#fff}
 .timer.critical .track{background:#ffffff45}
@@ -182,6 +178,7 @@ html.floating-timer-other header{padding-top:calc(22px + var(--floating-timer-he
 #memoDialog .memo-dialog-head{gap:8px}
 .memo-dialog-head h1,.memo-dialog-head>button{flex-shrink:0}
 .memo-mini-timer{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:inherit;line-height:1.1;text-align:center}
+.memo-mini-timer.critical{background:#ff0000;color:#fff;border-radius:8px}
 .memo-mini-timer[hidden]{display:none!important}
 #memoMiniTimerLabel{font-size:11px;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #memoMiniTimerDigits{font-size:25px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
