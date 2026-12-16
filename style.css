@@ -184,3 +184,7 @@ html.floating-timer-other header{padding-top:calc(22px + var(--floating-timer-he
 #memoMiniTimerDigits{font-size:25px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 .memo-mini-state{font-size:10px}
 .memo-mini-state:empty{display:none}
+
+/* Progress announcements slide within their own clipping viewport. */
+.announcement-viewport{position:relative;overflow:hidden}
+.announcement-outgoing{position:absolute;top:0;left:0;right:0;pointer-events:none;user-select:none}
