@@ -188,3 +188,7 @@ html.floating-timer-other header{padding-top:calc(22px + var(--floating-timer-he
 /* Progress announcements slide within their own clipping viewport. */
 .announcement-viewport{position:relative;overflow:hidden}
 .announcement-outgoing{position:absolute;top:0;left:0;right:0;pointer-events:none;user-select:none}
+
+/* Compact conditional-variable list with one edit-and-preview accordion per variable. */
+.conditional-editor>.script-accordion>.accordion-toggle{min-height:40px;font-size:14px}
+.conditional-editor>.script-accordion>.accordion-panel>.accordion-clip>.accordion-content{padding-top:4px}
