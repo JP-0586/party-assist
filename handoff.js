@@ -91,38 +91,40 @@
  const protocol={snapshot,encode,decode,validate,extract,makeQR,progressAt};
  if(typeof module==='object'&&module.exports){module.exports=protocol;return;}
  const dialog=$('handoffDialog'),content=$('handoffContent');
- let incoming=null,share='',cameraStream=null,scanTimer=0,cameraGeneration=0;
- function stopCamera(){cameraGeneration++;clearTimeout(scanTimer);scanTimer=0;if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}const video=$('handoffVideo');if(video)video.srcObject=null;}
+ let incoming=null,share='';
  function open(){if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');document.documentElement.classList.add('handoff-open');}}
- function close(){stopCamera();incoming=null;share='';content.innerHTML='';if(dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}document.documentElement.classList.remove('handoff-open');}
- function screen(html){stopCamera();open();content.innerHTML=html;content.scrollTop=0;}
+ function close(){incoming=null;share='';content.innerHTML='';if(dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}document.documentElement.classList.remove('handoff-open');}
+ function screen(html){open();content.innerHTML=html;content.scrollTop=0;}
  function button(label,action,cls=''){return '<button type="button" class="'+cls+'" data-handoff="'+action+'">'+label+'</button>';}
- function back(){return button('戻る','menu','wide');}
  function status(message){const out=$('handoffStatus');if(out)out.textContent=message;}
- function menu(){
-  incoming=null;share='';
-  screen('<p>進行中のパーティーを別の端末に引き継げます。台本は受け取る端末のものを使用します。</p>'+button('QRコードを表示','export','primary wide')+button('パーティーを受け取る','receive','wide'));
- }
  function exportParty(){
+  incoming=null;share='';
   if(tick())render();
   try{
-   share=linkFor(encode(snapshot(s)));
-   screen('<h2>引き継ぎQRコード</h2><p class="muted">交代するスタッフに読み取ってもらってください。タイマーは停止しません。引き継ぎ後は元の端末を操作しないでください。</p><canvas id="handoffQR" aria-label="引き継ぎ用QRコード"></canvas><p id="handoffQrNote" class="muted"></p>'+button('引き継ぎリンクをコピー','copy','primary wide')+button('QRコードを作り直す','export','wide')+'<textarea id="handoffShare" rows="2" readonly aria-label="引き継ぎリンク"></textarea><p id="handoffStatus" role="status" class="muted"></p><p class="muted">QRコードには運営メモも含まれます。必要な相手だけに共有してください。</p>'+back());
-   $('handoffShare').value=share;
-   try{drawQR($('handoffQR'),share)}catch(e){$('handoffQR').hidden=true;$('handoffQrNote').textContent='データ量が多いためQRコードを作成できません。引き継ぎリンクをコピーして共有してください。';}
-  }catch(e){screen('<p class="notice">'+esc(e.message)+'</p>'+back());}
+   const url=linkFor(encode(snapshot(s)));
+   screen('<h2>引き継ぎQRコード</h2><p class="muted">交代するスタッフの標準カメラで読み取ってください。</p><canvas id="handoffQR" aria-label="引き継ぎ用QRコード"></canvas><p id="handoffQrNote" class="muted"></p><p class="muted">タイマーは停止しません。QRコードには運営メモも含まれます。必要な相手だけに共有してください。</p>');
+   try{drawQR($('handoffQR'),url)}catch(e){$('handoffQR').hidden=true;$('handoffQrNote').textContent='データ量が多いためQRコードを作成できません。自由記述メモを短くしてから再表示してください。';}
+  }catch(e){screen('<p class="notice">'+esc(e.message)+'</p>');}
  }
  function receive(){
   incoming=null;share='';
-  screen('<h2>パーティーを受け取る</h2><p class="muted">引き継ぎQRコードを読み取るか、リンクを貼り付けてください。</p>'+button('カメラで読み取る','scan','primary wide')+'<p id="handoffCameraHelp" class="muted">端末の標準カメラでもQRコードを読み取れます。ホーム画面版に引き継ぐ場合は、読み取ったリンクをコピーしてここに貼り付けてください。</p><video id="handoffVideo" playsinline muted hidden></video><textarea id="handoffInput" rows="3" placeholder="引き継ぎリンクを貼り付け" aria-label="引き継ぎリンク"></textarea>'+button('データを確認する','inspect','primary wide')+'<p id="handoffStatus" role="status" class="muted"></p>'+back());
+  screen('<h2>パーティーを引き継ぐ</h2><p class="muted">標準カメラでQRコードを読み取り、ブラウザ画面でコピーしたリンクを貼り付けてください。</p><textarea id="handoffInput" rows="3" placeholder="引き継ぎリンクを貼り付け" aria-label="引き継ぎリンク"></textarea>'+button('引き継ぐ','inspect','primary wide')+'<p id="handoffStatus" role="status" class="muted"></p>');
+ }
+ // QR links opened by the system camera are copy-only. Only the settings
+ // paste form can initiate an import, including when the browser opens the same app.
+ function linkCopyPage(value){
+  incoming=null;share='';
+  try{decode(value);share=linkFor(extract(value));
+   screen('<h2>引き継ぎリンク</h2><p>リンクをコピーし、PARTY ASSISTの設定画面から「引き継ぐ」を開いて貼り付けてください。</p>'+button('引き継ぎリンクをコピー','copy','primary wide')+'<textarea id="handoffShare" rows="2" readonly aria-label="引き継ぎリンク"></textarea><p id="handoffStatus" role="status" class="muted"></p>');
+   $('handoffShare').value=share;
+  }catch(e){screen('<p class="notice">'+esc(e.message)+'</p>');}
  }
  function inspect(value){
   try{
-   const data=decode(value);incoming=data;share=linkFor(extract(value));const c=data.config;
+   const data=decode(value);incoming=data;share='';const c=data.config;
    const count=c.manual?c.rounds:Math.max(c.male,c.female)-data.blocked.length;
    const progress=progressAt(data),stage=progress.stage==='timer'?(progress.key==='memo'?'メモタイム':'トークタイム '+progress.round+' / '+count)+'（'+(progress.paused?'一時停止中':'進行中')+'・確認時の残り '+clock(progress.remaining)+'）':(labels[progress.stage]||progress.stage);
-   screen('<h2>引き継ぎ内容を確認</h2><section class="card"><div class="line">'+esc(venues[c.venue].name)+' ／ '+esc(c.booth)+'</div><div class="line">'+esc(c.format==='single'?'シングル':'複数')+' ・ '+c.eventHour+'時'+String(c.eventMinute).padStart(2,'0')+'分開催</div><div class="line">男性'+c.male+'名 ／ 女性'+c.female+'名 ・ トーク'+count+'回</div><div class="line">進行状況：'+esc(stage)+'</div></section><p class="notice">この端末の現在のパーティー設定・進行状況・運営メモを上書きします。台本は変更しません。</p>'+(data.stage==='timer'&&data.run!==null?'<p class="muted">終了予定時刻を引き継ぎ、経過した分も自動進行します。両端末の時刻設定を合わせてください。</p>':'')+button('この端末に引き継ぐ','apply','primary wide')+'<p class="muted">ホーム画面版で使用する場合はリンクをコピーし、そちらの「パーティーを受け取る」に貼り付けてください。</p>'+button('引き継ぎリンクをコピー','copy','wide')+'<textarea id="handoffShare" rows="2" readonly aria-label="引き継ぎリンク"></textarea><p id="handoffStatus" role="status" class="muted"></p>'+button('キャンセル','close','wide'));
-   $('handoffShare').value=share;
+   screen('<h2>引き継ぎ内容を確認</h2><section class="card"><div class="line">'+esc(venues[c.venue].name)+' ／ '+esc(c.booth)+'</div><div class="line">'+esc(c.format==='single'?'シングル':'複数')+' ・ '+c.eventHour+'時'+String(c.eventMinute).padStart(2,'0')+'分開催</div><div class="line">男性'+c.male+'名 ／ 女性'+c.female+'名 ・ トーク'+count+'回</div><div class="line">進行状況：'+esc(stage)+'</div></section><p class="notice">この端末の現在のパーティー設定・進行状況・運営メモを上書きします。台本は変更しません。</p>'+(data.stage==='timer'&&data.run!==null?'<p class="muted">終了予定時刻を引き継ぎ、経過した分も自動進行します。両端末の時刻設定を合わせてください。</p>':'')+button('この内容で引き継ぐ','apply','primary wide')+button('キャンセル','receive','wide'));
   }catch(e){status(e.message);}
  }
  function apply(){
@@ -138,27 +140,13 @@
   try{if(!navigator.clipboard?.writeText)throw Error('clipboard');await navigator.clipboard.writeText(share);status('リンクをコピーしました。');}
   catch(e){const field=$('handoffShare');field?.focus();field?.select();try{if(document.execCommand('copy')){status('リンクをコピーしました。');return;}}catch(err){}status('表示されたリンクを長押ししてコピーしてください。');}
  }
- async function scan(){
-  if(!('BarcodeDetector'in globalThis)||!navigator.mediaDevices?.getUserMedia){status('アプリ内のQR読み取りには対応していません。標準カメラで読み取り、リンクを貼り付けてください。');return;}
-  stopCamera();const generation=cameraGeneration;
-  try{
-   const detector=new BarcodeDetector({formats:['qr_code']});
-   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-   if(generation!==cameraGeneration||!dialog.open){stream.getTracks().forEach(t=>t.stop());return;}
-   cameraStream=stream;const video=$('handoffVideo');video.hidden=false;video.srcObject=stream;await video.play();
-   if(generation!==cameraGeneration)return;
-   status('QRコードをカメラに映してください。');
-   const loop=async()=>{if(generation!==cameraGeneration||!dialog.open)return;try{const results=await detector.detect(video);if(generation!==cameraGeneration)return;for(const res of results){try{decode(res.rawValue);inspect(res.rawValue);return;}catch(e){status('PARTY ASSISTのQRコードを読み取ってください。');}}}catch(e){}scanTimer=setTimeout(loop,200);};
-   loop();
-  }catch(e){if(generation!==cameraGeneration)return;stopCamera();status('カメラを使用できません。標準カメラで読み取り、リンクを貼り付けてください。');}
- }
- document.addEventListener('click',e=>{const b=e.target.closest('[data-handoff]');if(!b)return;const action=b.dataset.handoff;const actions={menu,export:exportParty,receive,inspect:()=>inspect($('handoffInput').value),scan,apply,copy,close};actions[action]?.();});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-handoff]');if(!b)return;const action=b.dataset.handoff;const actions={export:exportParty,receive,inspect:()=>{const input=$('handoffInput');if(input)inspect(input.value);},apply,copy,close};actions[action]?.();});
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- dialog.addEventListener('close',()=>{stopCamera();document.documentElement.classList.remove('handoff-open');});
+ dialog.addEventListener('close',()=>{document.documentElement.classList.remove('handoff-open');});
  function handleLink(){
   const token=new URLSearchParams(location.hash.slice(1)).get('handoff');if(!token)return;
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-  receive();inspect(token);
+  linkCopyPage(token);
  }
  window.addEventListener('hashchange',handleLink);handleLink();
 })();
