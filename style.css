@@ -194,8 +194,10 @@ html.floating-timer-other header{padding-top:calc(22px + var(--floating-timer-he
 .conditional-editor>.script-accordion>.accordion-panel>.accordion-clip>.accordion-content{padding-top:4px}
 
 /* Offline party handoff modal. The normal timer keeps running behind it. */
-.handoff-progress-action{display:flex;justify-content:flex-end;margin:0 0 12px}
-.handoff-progress-action button{font-size:14px}
+.progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}
+.progress-heading h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.handoff-heading-button{flex-shrink:0;background:#d00000;color:white;font-size:14px;white-space:nowrap}
+body.timer-page-warn .progress-heading>h1{color:#382000}
 html.handoff-open{overflow:hidden}
 #handoffDialog{width:min(calc(100% - 24px),480px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);padding:0;overflow:hidden}
 #handoffDialog:not([open]){display:none}
