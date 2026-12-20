@@ -3,7 +3,7 @@
 (function(){
  const lib=globalThis.PartyHandoffLib;
  const PREFIX='PA1.', MAX_JSON=100000, MAX_TOKEN=180000;
- const keys=['config','stage','index','run','remaining','finished','status','seats','blocked','friends','note'];
+ const keys=['config','stage','index','run','remaining','holdRemaining','finished','status','seats','blocked','friends','note'];
  const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
  function snapshot(state,now=Date.now()){
@@ -54,9 +54,11 @@
   if(!workflows[c.format].stages.includes(d.stage)||!integer(d.index,0,steps-1)||typeof d.finished!=='boolean'||(d.finished&&d.stage!=='closing')||typeof d.note!=='string')invalid();
   if(d.run!==null&&!integer(d.run,0,8640000000000000))invalid();
   if(d.remaining!==null&&!integer(d.remaining,0,8640000))invalid();
+  const holdRemaining=d.holdRemaining??null;
+  if(holdRemaining!==null&&(!integer(holdRemaining,0,TIMER_ZERO_HOLD)||d.stage!=='timer'||d.run!==null||d.remaining!==0))invalid();
   if(d.stage!=='timer'&&d.run!==null)invalid();
   const config=Object.fromEntries(['venue','format','male','female','booth','eventHour','eventMinute','parallel','manual','rounds','talk','memo'].map(k=>[k,c[k]]));
-  return {v:1,sentAt:d.sentAt,config,stage:d.stage,index:d.index,run:d.run,remaining:d.remaining,finished:d.finished,status:{...d.status},seats:{...d.seats},blocked:[...d.blocked],friends:d.friends.map(g=>[...g]),note:d.note};
+  return {v:1,sentAt:d.sentAt,config,stage:d.stage,index:d.index,run:d.run,remaining:d.remaining,holdRemaining,finished:d.finished,status:{...d.status},seats:{...d.seats},blocked:[...d.blocked],friends:d.friends.map(g=>[...g]),note:d.note};
  }
  function progressAt(data,now=Date.now()){
   const c=data.config,count=c.manual?c.rounds:Math.max(c.male,c.female)-data.blocked.length;
@@ -67,9 +69,10 @@
    if(c.memo>0&&i===Math.ceil(count/2))steps.push({key:'memo',round:i,sec:c.memo});
   }
   let index=data.index,end=data.run;
-  if(end!==null)while(now>=end){
+  if(end!==null)while(now>=end+timerHoldMs(steps[index])){
+   const transition=end+timerHoldMs(steps[index]);
    if(++index>=steps.length)return {stage:'talkEnd',round:null,remaining:null};
-   end+=steps[index].sec*1000;
+   end=transition+steps[index].sec*1000;
   }
   const cur=steps[index];
   return {stage:'timer',round:cur.round,key:cur.key,remaining:end===null?(data.remaining??cur.sec):Math.max(0,Math.ceil((end-now)/1000)),paused:end===null};
