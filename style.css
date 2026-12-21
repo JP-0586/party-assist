@@ -86,8 +86,8 @@ body.timer-page-warn .memo-dialog-head h1{color:#382000}
 .seat-number{min-height:36px;min-width:34px;padding:4px 6px;border:1px solid var(--line);background:var(--soft);color:var(--blue);touch-action:manipulation}.seat-number:disabled{opacity:1;background:transparent;border-color:transparent;color:var(--text)}.seat-blocked th,.seat-blocked td,.seat-table td.seat-vacant{background:var(--line);color:var(--muted)}.seat-blocked .seat-number{background:var(--muted);color:var(--card);border-color:transparent}.seat-blocked td{font-size:13px;font-weight:650;letter-spacing:.06em}
 
 /* Assigned seats of absent participants use the same status colors as operation notes. */
-.seat-person.seat-late,.seat-late-key{background:transparent;color:var(--orange);box-shadow:inset 0 0 0 2px var(--orange)}
-.seat-person.seat-noshow,.seat-noshow-key{background:transparent;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.seat-person.seat-late,.seat-late-key{background:var(--line);color:var(--orange);box-shadow:inset 0 0 0 2px var(--orange)}
+.seat-person.seat-noshow,.seat-noshow-key{background:var(--line);color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 .seat-late-key,.seat-noshow-key{display:inline-block;border-radius:5px;padding:2px 5px}
 
 
@@ -251,13 +251,16 @@ html.handoff-open{overflow:hidden}
 .history-female{color:#c45189}
 @media(prefers-color-scheme:dark){.history-female{color:#f28fc0}}
 .history-person small{color:inherit}
-.history-status-late{color:var(--orange)}
-.history-status-noshow{color:var(--red)}
+.history-status-late{color:var(--orange);background:var(--line)}
+.history-status-noshow{color:var(--red);background:var(--line)}
 .history-status-arrived{color:var(--green)}
 .seat-history-table .history-blocked,.seat-history-table .history-missing{background:var(--line);color:var(--muted);font-size:11px}
+.seat-table td.seat-unavailable:not(.drag-over),.seat-history-table .history-unavailable{background:var(--line)}
 .seat-history-table .history-cx{background:var(--line);color:var(--muted)}
 .history-cross{font-weight:700;color:var(--muted)}
 .history-empty,.history-break{color:var(--muted)}
+.history-break.history-break-late{color:var(--orange);font-weight:700}
+.history-break.history-break-noshow{color:var(--red);font-weight:700}
 .history-break.history-break-arrived{color:var(--green);font-weight:700}
 .history-check{color:var(--red)}
 .history-cell-content{max-height:calc(var(--history-cell-height) - 9px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;line-height:1.3}
