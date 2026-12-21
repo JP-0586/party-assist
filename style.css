@@ -233,8 +233,7 @@ html.handoff-open{overflow:hidden}
 .participant-summary{padding:12px}
 .participant-summary .memo-heading{margin-bottom:4px}
 .participant-summary .participant-status-row,.participant-summary .participant-info-group{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:start;column-gap:8px;padding:6px 0}
-.participant-summary .participant-info-group h3,.participant-summary .participant-status-row>small{font-size:12px;line-height:28px;font-weight:650;color:var(--muted);margin:0;white-space:nowrap}
-.participant-summary .participant-status-row:not(.advance)>small{line-height:44px}
+.participant-summary .participant-info-group>small,.participant-summary .participant-status-row>small{font-size:12px;line-height:1.4;font-weight:650;color:var(--muted);margin:0;white-space:nowrap;text-align:center;align-self:center}
 .participant-status-values,.participant-info-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
 .participant-summary .participant-status-values .tag{margin:0;font-size:14px;padding:5px 8px}
 .participant-summary .participant-status-values button.tag{min-width:44px;min-height:44px;padding:5px 8px}
