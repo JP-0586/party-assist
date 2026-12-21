@@ -46,14 +46,24 @@ body.timer-page-warn header,body.timer-page-warn main>h1,body.timer-page-warn .s
 body.timer-page-warn header .brand span{color:#174d87}
 body.timer-page-warn #context,body.timer-page-warn main>p.muted{color:#382000}
 
-/* Full-screen memo editor: independent from progress rendering and timer ticks. */
-html.memo-open{overflow:hidden}#memoDialog{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;padding:0;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}#memoDialog::backdrop{background:transparent}body.timer-page-warn #memoDialog{background:#ffad42}.memo-dialog-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}.memo-dialog-head h1{margin:0;font-size:21px}.memo-dialog-content{max-width:640px;margin:auto;padding:14px max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+/* Participant panel: freeze the page, keep the header fixed and scroll only the content. */
+html.memo-open{overflow:hidden;overscroll-behavior:none;height:100%;background:var(--bg)}
+html.memo-open body{position:fixed;inset:0;width:100%;height:100%;padding:0;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+html.memo-open body.timer-page-warn{background:#ffad42}
+html.memo-open #appPage{position:fixed;top:var(--memo-scroll-top,0px);left:0;right:0;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none;visibility:hidden}
+#memoDialog{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none;z-index:100;outline:none}
+#memoDialog[hidden]{display:none!important}
+#memoDialog[open]{display:flex;flex-direction:column}
+body.timer-page-warn #memoDialog{background:#ffad42}
+.memo-dialog-head{position:relative;z-index:3;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.memo-dialog-head h1{margin:0;font-size:21px}
+.memo-dialog-content{flex:1 1 auto;min-height:0;width:100%;max-width:640px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;scroll-behavior:auto}
 /* Compact registration panel: all 24 participant buttons fit on a phone. */
-#memoDialog{height:100dvh} .memo-dialog-content{padding-top:12px}.memo-dialog-content .card{padding:12px;margin:0}.memo-dialog-content .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.memo-dialog-content .grid button{font-size:13px;padding:6px 2px}.memo-dialog-content .people{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:5px 0 12px}.memo-dialog-content .people button{padding:4px 1px;font-size:14px;min-height:44px}.memo-dialog-content .card p{margin:5px 0;line-height:1.4;overflow-wrap:anywhere}.memo-dialog-content .card label{margin:6px 0 3px}.memo-dialog-content .card>p:not(.muted){min-height:20px;font-size:13px}.memo-dialog-content .card .wide{margin-top:5px}
+.memo-dialog-content .card{padding:12px;margin:0}.memo-dialog-content .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.memo-dialog-content .grid button{font-size:13px;padding:6px 2px}.memo-dialog-content .people{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:5px 0 12px}.memo-dialog-content .people button{padding:4px 1px;font-size:14px;min-height:44px}.memo-dialog-content .card p{margin:5px 0;line-height:1.4;overflow-wrap:anywhere}.memo-dialog-content .card label{margin:6px 0 3px}.memo-dialog-content .card>p:not(.muted){min-height:20px;font-size:13px}.memo-dialog-content .card .wide{margin-top:5px}
 
-/* Memo registration and free text share the full-screen panel. */
+/* Participant registration controls. */
 .memo-panel-switch{margin:0 0 6px;flex-wrap:nowrap}.memo-panel-switch strong{font-size:14px}.memo-panel-switch button{font-size:13px;min-height:38px;padding:5px 10px}.memo-dialog-content .memo-register-card{padding:10px}.memo-register-card .memo-selection{max-height:2.8em;overflow:auto}.memo-dialog-content .memo-manage-card{margin-bottom:8px}.memo-manage-card h2{margin-bottom:5px}.memo-manage-card .line button{font-size:13px;padding:6px 8px}nav button{max-width:160px}
-@media(max-height:750px){.memo-dialog-content{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.memo-dialog-content .people{gap:4px;margin:3px 0 5px}.memo-dialog-content .card label{margin:4px 0 2px}.memo-dialog-content .card p{margin:3px 0}.memo-dialog-head{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}}
+@media(max-height:750px){.memo-dialog-content{padding-top:6px}.memo-dialog-content .people{gap:4px;margin:3px 0 5px}.memo-dialog-content .card label{margin:4px 0 2px}.memo-dialog-content .card p{margin:3px 0}.memo-dialog-head{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}}
 /* Registered attendance and friend groups remain visible on every registration tab. */
 .memo-dialog-content .people .memo-person{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;padding:2px 0;line-height:1.1;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .memo-person-number{font-size:13px;font-weight:700;white-space:nowrap}.memo-person-status,.memo-person-friend{font-size:9px;line-height:11px;font-weight:650;max-width:100%;overflow-wrap:anywhere}.memo-person-status.advance{color:var(--muted)}.memo-person-friend{color:var(--blue)}.memo-dialog-content .people .memo-person.selected{background:var(--soft);color:var(--text);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
@@ -85,36 +95,6 @@ body.timer-page-warn .memo-dialog-head h1{color:#382000}
 .seat-legend{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px}
 .memo-manage-card:has(h2.late) .line strong{color:var(--orange)}
 .memo-manage-card:has(h2.noshow) .line strong{color:var(--red)}
-
-/* Keep the background page frozen while the modal owns its own scroll area. */
-html.memo-open{overflow:hidden;overscroll-behavior:none;height:100%}
-html.memo-open body{position:fixed;inset:0;width:100%;height:100%;padding:0;overflow:hidden;overscroll-behavior:none}
-html.memo-open #appPage{position:fixed;top:var(--memo-scroll-top,0px);left:0;right:0;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none}
-html.memo-open #memoDialog[open]{display:flex;flex-direction:column;position:fixed;inset:auto;left:0;top:var(--memo-view-top,0px);width:100%;height:var(--memo-view-height,100dvh);max-height:none;overflow:hidden;overscroll-behavior:none;scroll-behavior:auto}
-#memoDialog .memo-dialog-head{position:relative;top:auto;flex:none}
-#memoDialog .memo-dialog-content{flex:1 1 auto;min-height:0;width:100%;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-anchor:none;scroll-behavior:auto;scroll-padding:10px}
-
-
-/* A clipped shell cannot be scrolled by native textarea focus. */
-html.memo-open #memoDialog[open]{overflow:clip;transform:none;bottom:auto}
-#memoDialog[open]::backdrop{background:var(--bg)}
-body.timer-page-warn #memoDialog[open]::backdrop{background:#ffad42}
-#memoDialog .memo-dialog-head{z-index:3;flex-shrink:0}
-#memoDialog .memo-dialog-content{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-
-
-/* Keep header dimensions stable when the keyboard changes viewport media queries. */
-#memoDialog .memo-dialog-head{padding-top:var(--memo-head-pad-top,calc(10px + env(safe-area-inset-top)));padding-bottom:var(--memo-head-pad-bottom,10px)}
-
-/* Ordinary overlay: avoid Safari native dialog repositioning during keyboard changes. */
-#memoDialog[hidden]{display:none!important}
-html.memo-open #appPage{visibility:hidden}
-html.memo-open #memoDialog[open]{position:fixed;z-index:100;left:0;right:0;top:var(--memo-view-top,0px);bottom:auto;outline:none;overflow:clip;transform:none}
-#memoDialog .memo-dialog-content{min-height:0;overscroll-behavior-y:contain}
-
-/* Keep an opaque stationary surface behind the panel during native keyboard transitions. */
-html.memo-open,html.memo-open body{background:var(--bg)}
-html.memo-open body.timer-page-warn{background:#ffad42}
 
 /* Independent script books; only the page content turns. */
 .script-format-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:12px;box-shadow:0 3px 10px #00000010}
@@ -249,3 +229,27 @@ html.handoff-open{overflow:hidden}
 .participant-friend-label{font-size:12px;font-weight:700;color:var(--muted);line-height:28px;white-space:nowrap;text-align:center;background:var(--bg);border-radius:6px}
 .participant-summary .late-options{margin:4px 0 6px;padding:8px}
 @media(max-width:340px){.participant-summary .participant-status-row,.participant-summary .participant-info-group{grid-template-columns:60px minmax(0,1fr);column-gap:5px}.participant-summary{padding:10px}}
+
+/* Talk history: fixed participant column, compact round columns. */
+.talk-history-card{padding:10px!important;min-width:0}
+.talk-history-card p{font-size:12px;line-height:1.5;margin:6px 0}
+.talk-history-scroll{max-width:100%;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+.talk-history-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap;text-align:center}
+.talk-history-table th,.talk-history-table td{padding:8px 6px;min-width:57px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.talk-history-table tr:last-child td,.talk-history-table tbody tr:last-child th{border-bottom:0}
+.talk-history-table th:last-child,.talk-history-table td:last-child{border-right:0}
+.talk-history-table thead th{background:var(--bg);font-weight:700}
+.talk-history-table th small{display:block;font-size:10px;font-weight:500;margin:2px 0 0;color:var(--muted)}
+.talk-history-table th:first-child{position:sticky;left:0;z-index:1;min-width:49px;background:#e8f1ff;color:#235b9a;box-shadow:1px 0 0 var(--line)}
+.talk-history-table thead th:first-child{z-index:2}
+.talk-history-table .history-female{color:#b62c70;font-weight:650;background:#fff6fa}
+.talk-history-table .history-break{background:#f1f2f4;color:#657080}
+.talk-history-table .history-cx,.talk-history-table .history-unknown{color:var(--muted);background:#f5f5f5}
+.talk-history-table .history-late{color:#F58220;font-weight:700}
+.talk-history-table .history-noshow{color:#FF0000;font-weight:700}
+.talk-history-table .history-future{opacity:.72}
+.talk-history-table .history-now{box-shadow:inset 2px 0 #749ed2,inset -2px 0 #749ed2}
+.talk-history-table thead .history-now{background:#dceaff}
+.seat-reset-list{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;font-size:13px}
+.seat-reset-list .row{margin-top:5px}
+.seat-reset-list button{min-height:38px;font-size:12px;padding:6px 10px}
