@@ -258,6 +258,7 @@ html.handoff-open{overflow:hidden}
 .seat-history-table .history-cx{background:var(--line);color:var(--muted)}
 .history-cross{font-weight:700;color:var(--muted)}
 .history-empty,.history-break{color:var(--muted)}
+.history-break.history-break-arrived{color:var(--green);font-weight:700}
 .history-check{color:var(--red)}
 .history-former{display:block;border-top:1px dashed var(--line);margin-top:4px;padding-top:3px}
 .history-former>small{font-size:9px}
