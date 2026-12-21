@@ -3,7 +3,7 @@
 .booth-choice{background:var(--card);border:2px solid var(--line);min-height:52px}.booth-blue{color:var(--blue)}.booth-orange{color:var(--orange)}.booth-blue.chosen{background:#0065d9;color:#fff;border-color:#0065d9}.booth-orange.chosen{background:#ffad42;color:#382000;border-color:#ffad42}
 
 /* Align the progress memo heading and edit action on the same baseline. */
-.memo-heading{flex-wrap:nowrap;align-items:center;min-height:44px;margin-bottom:10px}.memo-heading h2{margin:0;flex:1}.memo-heading .memo-edit{flex:none;margin:0;min-width:64px;min-height:44px;padding:8px 14px}
+.memo-heading{flex-wrap:nowrap;align-items:center;min-height:44px;margin-bottom:10px}.memo-heading h2{margin:0;flex:1}.memo-heading .memo-edit,.memo-heading .note-edit{flex:none;margin:0;min-width:64px;min-height:44px;padding:8px 14px}
 /* Hide rather than lift navigation during text entry; restore after dismissal. */
 html.keyboard-open nav{visibility:hidden;pointer-events:none;transform:translateY(100%)}
 
@@ -226,3 +226,5 @@ html.handoff-open{overflow:hidden}
 
 /* Free text lives on the progress page, separate from participant information. */
 .progress-note-card textarea{display:block;min-height:132px;font-size:16px;line-height:1.55;scroll-margin:16px 0}.progress-note-card small{display:block;margin-top:5px}
+
+.progress-note-card .progress-note-text:empty{display:none}.progress-note-card .memo-heading:has(+.progress-note-text:empty){margin-bottom:0}
