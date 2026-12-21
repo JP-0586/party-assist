@@ -254,9 +254,9 @@ html.handoff-open{overflow:hidden}
 .history-status-late{color:var(--orange)}
 .history-status-noshow{color:var(--red)}
 .history-status-arrived{color:var(--green)}
-.history-status-advance{color:var(--muted)}
-.history-person .history-move{color:var(--muted);font-weight:500}
 .seat-history-table .history-blocked,.seat-history-table .history-missing{background:var(--line);color:var(--muted);font-size:11px}
+.seat-history-table .history-cx{background:var(--line);color:var(--muted)}
+.history-cross{font-weight:700;color:var(--muted)}
 .history-empty,.history-break{color:var(--muted)}
 .history-check{color:var(--red)}
 .history-former{display:block;border-top:1px dashed var(--line);margin-top:4px;padding-top:3px}
