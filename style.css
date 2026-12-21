@@ -57,7 +57,7 @@ html.memo-open #appPage{position:fixed;top:var(--memo-scroll-top,0px);left:0;rig
 body.timer-page-warn #memoDialog{background:#ffad42}
 .memo-dialog-head{position:relative;z-index:3;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
 .memo-dialog-head h1{margin:0;font-size:21px}
-.memo-dialog-content{flex:1 1 auto;min-height:0;width:100%;max-width:640px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;scroll-behavior:auto}
+.memo-dialog-content{flex:1 1 auto;min-height:0;width:100%;max-width:640px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-anchor:none;scroll-behavior:auto}
 /* Compact registration panel: all 24 participant buttons fit on a phone. */
 .memo-dialog-content .card{padding:12px;margin:0}.memo-dialog-content .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.memo-dialog-content .grid button{font-size:13px;padding:6px 2px}.memo-dialog-content .people{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:5px 0 12px}.memo-dialog-content .people button{padding:4px 1px;font-size:14px;min-height:44px}.memo-dialog-content .card p{margin:5px 0;line-height:1.4;overflow-wrap:anywhere}.memo-dialog-content .card label{margin:6px 0 3px}.memo-dialog-content .card>p:not(.muted){min-height:20px;font-size:13px}.memo-dialog-content .card .wide{margin-top:5px}
 
@@ -230,26 +230,37 @@ html.handoff-open{overflow:hidden}
 .participant-summary .late-options{margin:4px 0 6px;padding:8px}
 @media(max-width:340px){.participant-summary .participant-status-row,.participant-summary .participant-info-group{grid-template-columns:60px minmax(0,1fr);column-gap:5px}.participant-summary{padding:10px}}
 
-/* Talk history: fixed participant column, compact round columns. */
-.talk-history-card{padding:10px!important;min-width:0}
-.talk-history-card p{font-size:12px;line-height:1.5;margin:6px 0}
-.talk-history-scroll{max-width:100%;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
-.talk-history-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap;text-align:center}
-.talk-history-table th,.talk-history-table td{padding:8px 6px;min-width:57px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.talk-history-table tr:last-child td,.talk-history-table tbody tr:last-child th{border-bottom:0}
-.talk-history-table th:last-child,.talk-history-table td:last-child{border-right:0}
-.talk-history-table thead th{background:var(--bg);font-weight:700}
-.talk-history-table th small{display:block;font-size:10px;font-weight:500;margin:2px 0 0;color:var(--muted)}
-.talk-history-table th:first-child{position:sticky;left:0;z-index:1;min-width:49px;background:#e8f1ff;color:#235b9a;box-shadow:1px 0 0 var(--line)}
-.talk-history-table thead th:first-child{z-index:2}
-.talk-history-table .history-female{color:#b62c70;font-weight:650;background:#fff6fa}
-.talk-history-table .history-break{background:#f1f2f4;color:#657080}
-.talk-history-table .history-cx,.talk-history-table .history-unknown{color:var(--muted);background:#f5f5f5}
-.talk-history-table .history-late{color:#F58220;font-weight:700}
-.talk-history-table .history-noshow{color:#FF0000;font-weight:700}
-.talk-history-table .history-future{opacity:.72}
-.talk-history-table .history-now{box-shadow:inset 2px 0 #749ed2,inset -2px 0 #749ed2}
-.talk-history-table thead .history-now{background:#dceaff}
+/* Seat-based history: two fixed columns and horizontally scrolling rounds. */
+.memo-dialog-content:has(.seat-history-scroll){touch-action:pan-x pan-y}
+.seat-history-card{padding:8px!important;min-width:0}
+.seat-history-card p{font-size:12px;line-height:1.5;margin:6px 0}
+.seat-history-scroll{width:100%;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+.seat-history-table{width:max-content;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap;text-align:center}
+.seat-history-table th,.seat-history-table td{padding:6px 4px;min-width:86px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle;background:var(--card);font-variant-numeric:tabular-nums}
+.seat-history-table tr:last-child td,.seat-history-table tbody tr:last-child th{border-bottom:0}
+.seat-history-table th:last-child,.seat-history-table td:last-child{border-right:0}
+.seat-history-table thead th{background:var(--bg);font-weight:700}
+.seat-history-table small{display:block;font-size:10px;line-height:1.3;margin-top:2px}
+.seat-history-table .history-seat{position:sticky;left:0;z-index:2;width:44px;min-width:44px;max-width:44px;background:var(--bg)}
+.seat-history-table .history-woman{position:sticky;left:44px;z-index:2;width:86px;min-width:86px;max-width:86px;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.seat-history-table thead .history-woman{background:var(--bg)}
+.seat-history-table thead .history-now{background:var(--soft)}
+.seat-history-table .history-now{box-shadow:inset 1px 0 var(--blue),inset -1px 0 var(--blue)}
+.history-person{display:block;font-weight:700}
+.history-male{color:var(--blue)}
+.history-female{color:#c45189}
+@media(prefers-color-scheme:dark){.history-female{color:#f28fc0}}
+.history-person small{color:inherit}
+.history-status-late{color:var(--orange)}
+.history-status-noshow{color:var(--red)}
+.history-status-arrived{color:var(--green)}
+.history-status-advance{color:var(--muted)}
+.history-person .history-move{color:var(--muted);font-weight:500}
+.seat-history-table .history-blocked,.seat-history-table .history-missing{background:var(--line);color:var(--muted);font-size:11px}
+.history-empty,.history-break{color:var(--muted)}
+.history-check{color:var(--red)}
+.history-former{display:block;border-top:1px dashed var(--line);margin-top:4px;padding-top:3px}
+.history-former>small{font-size:9px}
 .seat-reset-list{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;font-size:13px}
 .seat-reset-list .row{margin-top:5px}
 .seat-reset-list button{min-height:38px;font-size:12px;padding:6px 10px}
