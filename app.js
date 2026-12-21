@@ -173,6 +173,15 @@ function seconds(){return s.run!==null?Math.max(0,Math.ceil((s.run-Date.now())/1
 // Keep each countdown deadline separate from its automatic transition.
 const TIMER_ZERO_HOLD=15000;
 const timerHoldMs=step=>step?TIMER_ZERO_HOLD:0;
+// Keep 00:00 for the first second of the existing 15-second zero hold.
+function timerReadout(sec=seconds(),now=Date.now()){
+ if(s.stage!=='timer'||sec!==0)return {text:clock(sec),message:false};
+ const cur=current(),hold=timerHoldMs(cur);
+ const remaining=s.run!==null?Math.max(0,s.run+hold-now):s.holdRemaining;
+ if(remaining===null||hold-remaining<1000)return {text:clock(0),message:false};
+ const next=sequence()[s.index+1];
+ return {text:!next?'全トーク終了':cur.key==='memo'?'後半開始・席移動':next.key==='memo'?'前半終了':'席移動',message:true};
+}
 function tick(now=Date.now()){
  if(s.stage!=='timer'||s.run===null)return false;
  const steps=sequence();let changed=false,recorded=false;
@@ -290,14 +299,33 @@ function renderMain(html){
  const delta=field.getBoundingClientRect().top-y;
  if(Math.abs(delta)>1)window.scrollBy({top:delta,left:0,behavior:'instant'});
 }
-function render(){const previousAnnouncements=announcementIds.map(id=>announcementSnapshot($(id)));announcementIds.forEach(id=>{const el=$(id);if(el)stopAnnouncementAnimation(el)});cancelSeatDrag();tick();if(tab!=='progress'||s.stage==='prep'||s.finished)seatMoveMode=false;if(tab!=='progress'||!['late','arrived','noshow'].includes(s.status[lateChoice]))lateChoice=null;$('context').textContent=`${venues[s.config.venue].name} ｜ ${s.config.booth||'ブース未設定'} ｜ ${formatName()} ｜ 男性${s.config.male}・女性${s.config.female}`;$('nav').innerHTML=Object.entries({progress:'進行',schedule:'予定',scripts:'台本',settings:'設定'}).map(([k,v])=>`<button data-act="tab:${k}" class="${tab===k?'active':''}" aria-current="${tab===k?'page':'false'}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${v}</button>`).join('');renderMain((['progress','schedule'].includes(tab)?provisionalNote():'')+({progress,schedule,scripts,settings}[tab])());announcementIds.forEach((id,i)=>animateAnnouncement($(id),previousAnnouncements[i]));save();updateTimer()}
-function settings(){const c=s.config,locked=s.stage==='timer';return `<div class="settings-heading"><h1>パーティー設定</h1><select aria-label="店舗" data-field="venue" ${locked?'disabled':''}>${Object.entries(venues).map(([key,venue])=>`<option value="${key}" ${c.venue===key?'selected':''}>${venue.name}</option>`).join('')}</select></div><section class="card settings-fields"><label>開催時間</label>${eventTimeFields(c,locked)}<label>開催ブース</label><div class="grid" role="group" aria-label="開催ブース">${venues[c.venue].booths.map((b,i)=>`<button data-act="booth:${i}" aria-pressed="${c.booth===b}" class="booth-choice ${c.venue==='resort'?(i?'booth-seaside':'booth-arabian'):(i?'booth-blue':'booth-orange')} ${c.booth===b?'chosen':''}" ${locked?'disabled':''}>${c.booth===b?'✓ ':''}${b}</button>`).join('')}</div><label>同時開催</label><div class="grid" role="group" aria-label="同時開催">${btn('なし','parallel:0',!c.parallel?'selected':'',locked)}${btn('あり','parallel:1',c.parallel?'selected':'',locked)}</div><label>パーティー形式</label><div class="grid" role="group" aria-label="パーティー形式">${['single','multiple'].map((f,i)=>`<button data-act="format:${f}" aria-pressed="${c.format===f}" class="format-choice ${c.format===f?'selected':''}" ${locked||s.stage!=='prep'&&!s.finished?'disabled':''}>${c.format===f?'✓ ':''}${i?'複数':'シングル'}</button>`).join('')}</div>${!locked&&s.stage!=='prep'&&!s.finished?'<p class="muted format-note">形式は準備段階で変更できます。</p>':''}<div class="grid">${numberField('男性人数','male',c.male,4,12,locked)}${numberField('女性人数','female',c.female,4,12,locked)}</div><label>トーク回数</label><div class="round-stepper" role="group" aria-label="トーク回数">${btn('−','round:-1','round-button',locked||rounds()<=4)}<strong class="round-value">${rounds()}<small>回</small></strong>${btn('＋','round:1','round-button',locked||rounds()>=12)}</div>${rounds()<activeSeats(c,s.blocked).length?'<p class="notice">使用席数を下回っています。</p>':''}<p class="muted">トーク回数の変更時に時間を自動設定します。時間は手動でも変更できます。</p><div class="grid duration-settings">${timeFields('talk',c.talk,locked)}${timeFields('memo',c.memo,locked)}</div>${workflow().ready?`<p class="muted">${c.memo>0?`第${Math.ceil(rounds()/2)}回終了後にメモタイム`:'メモタイムなし'}<br>連続タイマー合計 ${fmt(rounds()*c.talk+c.memo+(rounds()+(c.memo>0?1:0))*TIMER_ZERO_HOLD/1000)}（各タイマー終了後15秒含む）</p>`:''}${locked?'<p class="muted">連続タイマー中は設定を固定しています。</p>':''}${btn('進行画面へ','tab:progress','primary wide')}</section><section class="card"><h2>進行引き継ぎ</h2><button type="button" data-handoff="receive" class="primary wide">引き継ぐ</button></section><section class="card"><h2>パーティーのリセット</h2><p class="muted">進行・参加者情報・メモを消去します。台本と設定は維持します。</p>${btn('新しいパーティー','reset','danger wide')}</section><section class="card"><h2>アプリ情報</h2><p>Ver.2.61</p><p class="muted">更新しても台本・メモは維持します。</p>${btn('最新版を確認・再読み込み','update','primary wide',locked)}<p id="updateStatus" class="muted" role="status"></p></section><p class="muted">端末内保存のみ。機密情報は入力しないでください。</p>`}
+function takeTimerExit(){
+ const area=$('timerArea');
+ if(s.stage!=='talkEnd'||tab!=='progress'||!area||document.hidden||noteEditing||document.documentElement.classList.contains('memo-open')||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+ const rect=area.getBoundingClientRect();
+ if(rect.bottom<=0||rect.top>=window.innerHeight||rect.height<=0)return null;
+ const ghost=area.cloneNode(true);
+ ghost.removeAttribute('id');ghost.classList.add('timer-area-exit');ghost.inert=true;ghost.setAttribute('aria-hidden','true');
+ ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+ ghost.querySelectorAll('button').forEach(el=>{el.disabled=true;el.removeAttribute('data-act')});
+ const digits=ghost.querySelector('.digits');if(digits){digits.textContent='全トーク終了';digits.classList.add('timer-message')}
+ ghost.style.setProperty('--timer-exit-height',rect.height+'px');
+ return ghost;
+}
+function showTimerExit(ghost){
+ if(!ghost)return;
+ const heading=$('main').querySelector('.progress-heading');if(!heading)return;
+ heading.after(ghost);
+ const remove=()=>ghost.remove();ghost.addEventListener('animationend',remove,{once:true});setTimeout(remove,450);
+}
+function render(){const previousAnnouncements=announcementIds.map(id=>announcementSnapshot($(id)));announcementIds.forEach(id=>{const el=$(id);if(el)stopAnnouncementAnimation(el)});cancelSeatDrag();tick();const timerExit=takeTimerExit();if(tab!=='progress'||s.stage==='prep'||s.finished)seatMoveMode=false;if(tab!=='progress'||!['late','arrived','noshow'].includes(s.status[lateChoice]))lateChoice=null;$('context').textContent=`${venues[s.config.venue].name} ｜ ${s.config.booth||'ブース未設定'} ｜ ${formatName()} ｜ 男性${s.config.male}・女性${s.config.female}`;$('nav').innerHTML=Object.entries({progress:'進行',schedule:'予定',scripts:'台本',settings:'設定'}).map(([k,v])=>`<button data-act="tab:${k}" class="${tab===k?'active':''}" aria-current="${tab===k?'page':'false'}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${v}</button>`).join('');renderMain((['progress','schedule'].includes(tab)?provisionalNote():'')+({progress,schedule,scripts,settings}[tab])());showTimerExit(timerExit);announcementIds.forEach((id,i)=>animateAnnouncement($(id),previousAnnouncements[i]));save();updateTimer()}
+function settings(){const c=s.config,locked=s.stage==='timer';return `<div class="settings-heading"><h1>パーティー設定</h1><select aria-label="店舗" data-field="venue" ${locked?'disabled':''}>${Object.entries(venues).map(([key,venue])=>`<option value="${key}" ${c.venue===key?'selected':''}>${venue.name}</option>`).join('')}</select></div><section class="card settings-fields"><label>開催時間</label>${eventTimeFields(c,locked)}<label>開催ブース</label><div class="grid" role="group" aria-label="開催ブース">${venues[c.venue].booths.map((b,i)=>`<button data-act="booth:${i}" aria-pressed="${c.booth===b}" class="booth-choice ${c.venue==='resort'?(i?'booth-seaside':'booth-arabian'):(i?'booth-blue':'booth-orange')} ${c.booth===b?'chosen':''}" ${locked?'disabled':''}>${c.booth===b?'✓ ':''}${b}</button>`).join('')}</div><label>同時開催</label><div class="grid" role="group" aria-label="同時開催">${btn('なし','parallel:0',!c.parallel?'selected':'',locked)}${btn('あり','parallel:1',c.parallel?'selected':'',locked)}</div><label>パーティー形式</label><div class="grid" role="group" aria-label="パーティー形式">${['single','multiple'].map((f,i)=>`<button data-act="format:${f}" aria-pressed="${c.format===f}" class="format-choice ${c.format===f?'selected':''}" ${locked||s.stage!=='prep'&&!s.finished?'disabled':''}>${c.format===f?'✓ ':''}${i?'複数':'シングル'}</button>`).join('')}</div>${!locked&&s.stage!=='prep'&&!s.finished?'<p class="muted format-note">形式は準備段階で変更できます。</p>':''}<div class="grid">${numberField('男性人数','male',c.male,4,12,locked)}${numberField('女性人数','female',c.female,4,12,locked)}</div><label>トーク回数</label><div class="round-stepper" role="group" aria-label="トーク回数">${btn('−','round:-1','round-button',locked||rounds()<=4)}<strong class="round-value">${rounds()}<small>回</small></strong>${btn('＋','round:1','round-button',locked||rounds()>=12)}</div>${rounds()<activeSeats(c,s.blocked).length?'<p class="notice">使用席数を下回っています。</p>':''}<p class="muted">トーク回数の変更時に時間を自動設定します。時間は手動でも変更できます。</p><div class="grid duration-settings">${timeFields('talk',c.talk,locked)}${timeFields('memo',c.memo,locked)}</div>${workflow().ready?`<p class="muted">${c.memo>0?`第${Math.ceil(rounds()/2)}回終了後にメモタイム`:'メモタイムなし'}<br>連続タイマー合計 ${fmt(rounds()*c.talk+c.memo+(rounds()+(c.memo>0?1:0))*TIMER_ZERO_HOLD/1000)}（各タイマー終了後15秒含む）</p>`:''}${locked?'<p class="muted">連続タイマー中は設定を固定しています。</p>':''}${btn('進行画面へ','tab:progress','primary wide')}</section><section class="card"><h2>進行引き継ぎ</h2><button type="button" data-handoff="receive" class="primary wide">引き継ぐ</button></section><section class="card"><h2>パーティーのリセット</h2><p class="muted">進行・参加者情報・メモを消去します。台本と設定は維持します。</p>${btn('新しいパーティー','reset','danger wide')}</section><section class="card"><h2>アプリ情報</h2><p>Ver.2.62</p><p class="muted">更新しても台本・メモは維持します。</p>${btn('最新版を確認・再読み込み','update','primary wide',locked)}<p id="updateStatus" class="muted" role="status"></p></section><p class="muted">端末内保存のみ。機密情報は入力しないでください。</p>`}
 function numberField(label,key,value,min,max,locked,hideLabel=false){const id='field-'+key;const unit=key==='male'||key==='female'?'名':key.endsWith('Min')?'分':'秒';return `<div>${hideLabel?'':`<label for="${id}">${label}</label>`}<select id="${id}" ${hideLabel?`aria-label="${key.startsWith('talk')?'トークタイム':'メモタイム'}の${label}"`:''} data-field="${key}" ${locked?'disabled':''}>${(key.endsWith('Sec')?[0,30]:Array.from({length:max-min+1},(_,i)=>min+i)).concat((key.endsWith('Sec')?[0,30]:Array.from({length:max-min+1},(_,i)=>min+i)).includes(Number(value))?[]:[Number(value)]).map(n=>`<option value="${n}" ${n===Number(value)?'selected':''} ${(key.endsWith('Sec')?![0,30].includes(n):n<min||n>max)?'disabled':''}>${n}${unit}</option>`).join('')}</select></div>`}
 function eventTimeFields(c,locked){const field=(key,label,values,unit)=>`<div><select aria-label="開催時間の${label}" id="field-${key}" data-field="${key}" ${locked?'disabled':''}>${values.map(n=>`<option value="${n}" ${n===Number(c[key])?'selected':''}>${unit==='分'?String(n).padStart(2,'0'):n}${unit}</option>`).join('')}</select></div>`;return `<div class="grid">${field('eventHour','時',Array.from({length:24},(_,i)=>i),'時')}${field('eventMinute','分',[0,10,20,30,40,50],'分')}</div>`}
 function durationOptions(key){return key==='talk'?Array.from({length:21},(_,i)=>300+i*30):[0,...Array.from({length:9},(_,i)=>60+i*30)];}
 function timeFields(key,value,locked){const options=durationOptions(key);if(!options.includes(Number(value)))options.push(Number(value));return `<div><label for="field-${key}">${key==='talk'?'トークタイム':'メモタイム'}</label><select id="field-${key}" data-field="${key}" ${locked?'disabled':''}>${options.map(n=>`<option value="${n}" ${n===Number(value)?'selected':''} ${durationOptions(key).includes(n)?'':'disabled'}>${n===0?'なし':fmt(n)}</option>`).join('')}</select></div>`;}
 function progressHeading(title){return `<div class="progress-heading"><h1>${esc(title)}</h1><button type="button" class="handoff-heading-button" data-handoff="export" aria-label="進行引き継ぎ">引き継ぎ</button></div>`}
-function progress(){if(!workflow().ready)return pendingFlow('パーティー進行').replace('<h1>パーティー進行</h1>',progressHeading('パーティー進行'))+summary();if(s.stage==='timer'){const cur=current(),next=sequence()[s.index+1],sec=seconds(),announcements=announcementPair(cur,sec,next),upcoming=announcements.next;return `${progressHeading('パーティー進行')}<section class="timer" id="timer"><div class="muted">${esc(cur.label)}</div><div class="digits" id="digits">${clock(seconds())}</div><div id="timerState" class="muted"></div><div class="track"><i id="bar"></i></div><div class="muted">次：${esc(next?.label||labels.talkEnd)}</div></section><div class="row" style="margin-bottom:12px">${btn('−15秒','adjust:-15')}${btn(s.run===null?'再開':'一時停止','pause','primary grow')}${btn('＋15秒','adjust:15')}</div><section class="card"><h2>現在のアナウンス</h2><div class="announcement-viewport"><div class="script" id="currentAnnouncement" data-key="${announcements.current.key}" data-round="${announcements.current.round}">${script(announcements.current.key,announcements.current.round)}</div></div></section><section class="card"><h2>次のアナウンス</h2><div class="announcement-viewport"><div class="script" id="nextAnnouncement" data-key="${upcoming.key}" data-round="${upcoming.round}">${script(upcoming.key,upcoming.round)}</div></div></section><p class="muted" id="wakeState"></p>${summary()}${seatChart()}`}
+function progress(){if(!workflow().ready)return pendingFlow('パーティー進行').replace('<h1>パーティー進行</h1>',progressHeading('パーティー進行'))+summary();if(s.stage==='timer'){const cur=current(),next=sequence()[s.index+1],sec=seconds(),announcements=announcementPair(cur,sec,next),upcoming=announcements.next;return `${progressHeading('パーティー進行')}<div id="timerArea" class="timer-area"><section class="timer" id="timer"><div class="muted">${esc(cur.label)}</div><div class="digits" id="digits">${clock(seconds())}</div><div id="timerState" class="muted"></div><div class="track"><i id="bar"></i></div><div class="muted">次：${esc(next?.label||labels.talkEnd)}</div></section><div class="row" style="margin-bottom:12px">${btn('−15秒','adjust:-15')}${btn(s.run===null?'再開':'一時停止','pause','primary grow')}${btn('＋15秒','adjust:15')}</div></div><section class="card"><h2>現在のアナウンス</h2><div class="announcement-viewport"><div class="script" id="currentAnnouncement" data-key="${announcements.current.key}" data-round="${announcements.current.round}">${script(announcements.current.key,announcements.current.round)}</div></div></section><section class="card"><h2>次のアナウンス</h2><div class="announcement-viewport"><div class="script" id="nextAnnouncement" data-key="${upcoming.key}" data-round="${upcoming.round}">${script(upcoming.key,upcoming.round)}</div></div></section><p class="muted" id="wakeState"></p>${summary()}${seatChart()}`}
 const order=workflow().stages.filter(k=>k!=='timer'),i=order.indexOf(s.stage);return `${progressHeading(s.finished?'パーティー終了':labels[s.stage])}<section class="card"><h2>アナウンス・確認事項</h2><div class="script">${script(s.stage)}</div></section>${s.finished?btn('新しいパーティー','reset','primary wide'):`<div class="row">${btn('戻る','back','',i===0||s.stage==='talkEnd')}${btn(s.stage==='opening'?'トークタイム開始':s.stage==='closing'?'終了する':'次の工程へ','next','primary grow')}</div>`}<div style="height:12px"></div>${summary()}${seatChart()}`}
 // Derive seating from original participant IDs, start overrides and talk round.
 function activeSeats(config,blocked=[]){return Array.from({length:Math.max(config.male,config.female)},(_,i)=>i+1).filter(n=>!blocked.includes(n))}
@@ -566,31 +594,46 @@ function memoPanel(){
  return toggle+`<section class="card memo-register-card"><div class="grid">${Object.entries(kinds).map(([k,v])=>btn(v,'kind:'+k,kind===k?'selected':'')).join('')}</div>${kind==='friend'?friendGroupPicker():''}<p class="muted">${kind==='friend'?'グループを選び、参加者を追加・解除して更新。':'登録・解除する参加者を選択し、「ステータスを更新」を押してください。'}</p>${['男','女'].map((sex,i)=>`<label>${sex}性</label><div class="people">${Array.from({length:i?s.config.female:s.config.male},(_,j)=>{const p=`${j+1}${sex}`;return memoPersonButton(p)}).join('')}</div>`).join('')}<p class="memo-selection">${esc(kind==='friend'?(sortFriendGroup(selected).join('・')||'未選択'):(['登録：'+sortFriendGroup(selected.filter(p=>s.status[p]!==kind)).join('・'),'解除：'+sortFriendGroup(selected.filter(p=>s.status[p]===kind)).join('・')].filter(x=>!x.endsWith('：')).join(' ／ ')||'変更なし'))}</p>${btn(kind==='friend'?(editFriend>=0?(selected.length<2?'友人グループを削除':'友人グループを更新'):'友人グループを登録'):'ステータスを更新','register',kind==='friend'&&editFriend>=0&&selected.length<2?'danger wide':'primary wide',kind==='friend'?(editFriend<0?selected.length<2:friendSame(s.friends[editFriend]||[],selected)):selected.length<1)}</section>`;
 }
 // The compact timer is a read-only mirror, never a second countdown.
+function paintTimerReadout(el,readout){
+ if(!el)return;
+ if(el.textContent!==readout.text)el.textContent=readout.text;
+ el.classList.toggle('timer-message',readout.message);
+}
+function showTimerMini(el,visible){
+ if(visible){el.classList.remove('timer-mini-exit');el.hidden=false;return true;}
+ if(el.classList.contains('timer-mini-exit'))return true;
+ if(!el.hidden&&s.stage==='talkEnd'&&!document.hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  el.classList.add('timer-mini-exit');
+  setTimeout(()=>{if(el.classList.contains('timer-mini-exit')){el.hidden=true;el.classList.remove('timer-mini-exit');updateFloatingTimer()}},300);
+  return true;
+ }
+ el.hidden=true;return false;
+}
 function updateFloatingTimer(){
  const mini=$('floatingTimer'),digits=$('digits'),root=document.documentElement;
  if(!mini)return;
  const active=s.stage==='timer'&&!!current(),enabled=active&&!root.classList.contains('memo-open');
  const memoMini=$('memoMiniTimer');
  const memoVisible=active&&$('memoDialog').hasAttribute('open');
- memoMini.hidden=!memoVisible;
- memoMini.classList.toggle('critical',memoVisible&&seconds()<=40);
+ const memoShown=showTimerMini(memoMini,memoVisible);
+ if(memoVisible||!memoShown)memoMini.classList.toggle('critical',memoVisible&&seconds()<=40);
  if(memoVisible){
   const sec=seconds();
   $('memoMiniTimerLabel').textContent=current().label;
-  $('memoMiniTimerDigits').textContent=clock(sec);
+  paintTimerReadout($('memoMiniTimerDigits'),timerReadout(sec));
   $('memoMiniTimerState').textContent=s.run===null?'一時停止中':'';
  }
  const top=parseFloat(getComputedStyle(mini).top)||0;
  const bottom=window.visualViewport?.height||window.innerHeight;
  const rect=digits?.getBoundingClientRect();
  const visible=!!enabled&&(tab!=='progress'||!rect||rect.bottom<=top||rect.top>=bottom);
- mini.hidden=!visible;
- root.classList.toggle('floating-timer-visible',visible);
- root.classList.toggle('floating-timer-other',visible&&tab!=='progress');
+ const shown=showTimerMini(mini,visible);
+ root.classList.toggle('floating-timer-visible',shown);
+ root.classList.toggle('floating-timer-other',shown&&tab!=='progress');
  if(!visible)return;
  const sec=seconds();
  $('floatingTimerLabel').textContent=current().label;
- $('floatingTimerDigits').textContent=clock(sec);
+ paintTimerReadout($('floatingTimerDigits'),timerReadout(sec));
  $('floatingTimerState').textContent=s.run===null?'一時停止中':sec===0?(current().key==='memo'?'メモタイム終了':'トークタイム終了'):sec<=40?'残り40秒以内':sec<=60?'残り1分以内':'自動進行中';
  mini.classList.toggle('warn',sec<=60);
  mini.classList.toggle('critical',sec<=40);
@@ -603,7 +646,7 @@ function updateTimer(){
  const active=s.stage==='timer',sec=active?seconds():0,critical=active&&sec<=40;
  document.body.classList.toggle('timer-page-warn',active&&sec<=60);
  if(!active||tab!=='progress'||!$('digits')){updateFloatingTimer();return;}
- $('digits').textContent=clock(sec);
+ paintTimerReadout($('digits'),timerReadout(sec));
  $('timer').classList.toggle('warn',sec<=60);
  $('timer').classList.toggle('critical',critical);
  $('bar').style.width=Math.min(100,100*sec/Math.max(1,current().sec))+'%';

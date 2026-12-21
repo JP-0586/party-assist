@@ -270,3 +270,17 @@ html.handoff-open{overflow:hidden}
 .seat-reset-list{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;font-size:13px}
 .seat-reset-list .row{margin-top:5px}
 .seat-reset-list button{min-height:38px;font-size:12px;padding:6px 10px}
+
+
+/* Countdown labels fit the same digit area; the final timer and controls collapse together. */
+.timer-area{display:flow-root}
+.digits{display:flex;align-items:center;justify-content:center;min-height:calc(clamp(65px,20vw,110px) * 1.15)}
+.digits.timer-message{font-size:clamp(27px,8vw,46px);letter-spacing:0;white-space:nowrap;line-height:1.15}
+.floating-timer-digits.timer-message{font-size:clamp(15px,4.6vw,24px);letter-spacing:0;white-space:nowrap}
+#memoMiniTimerDigits.timer-message{font-size:clamp(11px,3.4vw,17px);letter-spacing:0;white-space:nowrap}
+.timer-area-exit{height:var(--timer-exit-height);overflow:hidden;pointer-events:none;animation:timerAreaExit .36s ease-in-out both}
+.timer-area-exit button:disabled{opacity:1}
+@keyframes timerAreaExit{0%{height:var(--timer-exit-height);opacity:1}100%{height:0;opacity:0}}
+.timer-mini-exit{pointer-events:none;animation:timerMiniExit .28s ease-in-out both}
+@keyframes timerMiniExit{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.timer-area-exit,.timer-mini-exit{animation:none}}
