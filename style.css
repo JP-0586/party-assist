@@ -214,7 +214,12 @@ html.handoff-open{overflow:hidden}
 #handoffShare{font-size:16px;min-height:44px}
 #handoffContent .line:first-child{border:0}
 
-/* Status selections use a stronger blue tint; removal restores the ordinary button. */
+/* Selections use a stronger blue tint; removal restores the ordinary button. */
 .memo-dialog-content .people .memo-person.selected.status-selected{background:#d7e8ff}
 @media(prefers-color-scheme:dark){.memo-dialog-content .people .memo-person.selected.status-selected{background:#244b73}}
 .memo-person-status.pending-remove{color:var(--muted)}
+
+/* Friend groups can be selected and edited directly in registration. */
+.memo-friend-groups{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.memo-friend-groups button{font-size:13px;min-height:38px;padding:5px 10px}
+.memo-register-card button.danger[data-act="register"]{background:#c90000;color:white}
