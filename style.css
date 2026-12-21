@@ -251,6 +251,8 @@ html.handoff-open{overflow:hidden}
 .history-female{color:#c45189}
 @media(prefers-color-scheme:dark){.history-female{color:#f28fc0}}
 .history-person small{color:inherit}
+.history-event{font-weight:650}
+.seat-history-table thead .history-memo{border-bottom:2px solid var(--blue)}
 .history-status-late{color:var(--orange);background:var(--line)}
 .history-status-noshow{color:var(--red);background:var(--line)}
 .history-status-arrived{color:var(--green)}
