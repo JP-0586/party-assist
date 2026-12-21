@@ -1,5 +1,5 @@
-const CACHE='party-assist-v2.63-timerautoscroll';
-const ASSETS=['./index.html','./style.css?v=2.63&rev=timerautoscroll','./app.js?v=2.63&rev=timerautoscroll','./handoff-lib.js?v=2.63&rev=timerautoscroll','./handoff.js?v=2.63&rev=timerautoscroll','./handoff-lib.js','./handoff.js','./HANDOFF-LICENSES.txt','./style.css','./app.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE='party-assist-v2.64-startscroll';
+const ASSETS=['./index.html','./style.css?v=2.64&rev=startscroll','./app.js?v=2.64&rev=startscroll','./handoff-lib.js?v=2.64&rev=startscroll','./handoff.js?v=2.64&rev=startscroll','./handoff-lib.js','./handoff.js','./HANDOFF-LICENSES.txt','./style.css','./app.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('party-assist-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
