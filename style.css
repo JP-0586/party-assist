@@ -229,14 +229,23 @@ html.handoff-open{overflow:hidden}
 
 .progress-note-card .progress-note-text:empty{display:none}.progress-note-card .memo-heading:has(+.progress-note-text:empty){margin-bottom:0}
 
-/* Compact, grouped participant information on the progress page. */
-.participant-info-group h3{font-size:13px;line-height:1.4;font-weight:650;color:var(--muted);margin:0 0 8px}
-.participant-info-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
-.participant-info-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;min-width:46px;min-height:31px;padding:5px 9px;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Compact participant summary: labels in a left column, values wrap as needed. */
+.participant-summary{padding:12px}
+.participant-summary .memo-heading{margin-bottom:4px}
+.participant-summary .participant-status-row,.participant-summary .participant-info-group{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:start;column-gap:8px;padding:6px 0}
+.participant-summary .participant-info-group h3,.participant-summary .participant-status-row>small{font-size:12px;line-height:28px;font-weight:650;color:var(--muted);margin:0;white-space:nowrap}
+.participant-summary .participant-status-row:not(.advance)>small{line-height:44px}
+.participant-status-values,.participant-info-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.participant-summary .participant-status-values .tag{margin:0;font-size:14px;padding:5px 8px}
+.participant-summary .participant-status-values button.tag{min-width:44px;min-height:44px;padding:5px 8px}
+.participant-info-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;min-width:40px;min-height:28px;padding:4px 7px;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .participant-block-chip{color:var(--muted);background:var(--bg);border:1px solid var(--line)}
-.participant-move-list,.participant-friend-list{display:grid;gap:7px}
-.participant-move-row{display:grid;grid-template-columns:3.75em 1.35em minmax(0,1fr);align-items:center;gap:8px;padding:3px 0}
-.participant-move-arrow{color:var(--muted);text-align:center}
-.participant-move-target{font-weight:650;font-size:15px;white-space:nowrap}
-.participant-friend-row{display:grid;grid-template-columns:3.65em minmax(0,1fr);align-items:start;gap:8px;padding:3px 0}
-.participant-friend-label{font-size:13px;font-weight:650;color:var(--muted);line-height:31px;white-space:nowrap}
+.participant-move-list{display:grid;gap:4px;min-width:0}
+.participant-move-row{display:grid;grid-template-columns:42px 16px minmax(0,1fr);align-items:center;gap:5px;min-height:28px}
+.participant-move-arrow{color:var(--muted);text-align:center;font-size:13px}
+.participant-move-target{font-weight:650;font-size:13px;white-space:nowrap}
+.participant-friend-list{display:grid;gap:4px;min-width:0}
+.participant-friend-row{display:grid;grid-template-columns:43px minmax(0,1fr);align-items:start;gap:4px}
+.participant-friend-label{font-size:12px;font-weight:650;color:var(--muted);line-height:28px;white-space:nowrap}
+.participant-summary .late-options{margin:4px 0 6px;padding:8px}
+@media(max-width:340px){.participant-summary .participant-status-row,.participant-summary .participant-info-group{grid-template-columns:60px minmax(0,1fr);column-gap:5px}.participant-summary{padding:10px}}
