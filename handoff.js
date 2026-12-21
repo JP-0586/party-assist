@@ -105,13 +105,13 @@
   if(tick())render();
   try{
    const url=linkFor(encode(snapshot(s)));
-   screen('<h2>引き継ぎQRコード</h2><p class="muted">交代するスタッフの標準カメラで読み取ってください。</p><canvas id="handoffQR" aria-label="引き継ぎ用QRコード"></canvas><p id="handoffQrNote" class="muted"></p><p class="muted">タイマーは停止しません。QRコードには運営メモも含まれます。必要な相手だけに共有してください。</p>');
+   screen('<h2>引き継ぎQRコード</h2><p class="muted">交代するスタッフのカメラで読み取ってください。</p><canvas id="handoffQR" aria-label="引き継ぎ用QRコード"></canvas><p id="handoffQrNote" class="muted"></p><p class="muted">タイマーは停止しません。QRコードには運営メモも含まれます。必要な相手だけに共有してください。</p>');
    try{drawQR($('handoffQR'),url)}catch(e){$('handoffQR').hidden=true;$('handoffQrNote').textContent='データ量が多いためQRコードを作成できません。自由記述メモを短くしてから再表示してください。';}
   }catch(e){screen('<p class="notice">'+esc(e.message)+'</p>');}
  }
  function receive(){
   incoming=null;share='';
-  screen('<h2>パーティーを引き継ぐ</h2><p class="muted">標準カメラでQRコードを読み取り、ブラウザ画面でコピーしたリンクを貼り付けてください。</p><textarea id="handoffInput" rows="3" placeholder="引き継ぎリンクを貼り付け" aria-label="引き継ぎリンク"></textarea>'+button('引き継ぐ','inspect','primary wide')+'<p id="handoffStatus" role="status" class="muted"></p>');
+  screen('<h2>進行を引き継ぐ</h2><p class="muted">カメラでQRコードを読み取り、ブラウザ画面でコピーしたリンクを貼り付けてください。</p><textarea id="handoffInput" rows="3" placeholder="引き継ぎリンクを貼り付け" aria-label="引き継ぎリンク"></textarea>'+button('引き継ぐ','inspect','primary wide')+'<p id="handoffStatus" role="status" class="muted"></p>');
  }
  // QR links opened by the system camera are copy-only. Only the settings
  // paste form can initiate an import, including when the browser opens the same app.
