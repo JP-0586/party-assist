@@ -105,8 +105,8 @@
   if(tick())render();
   try{
    const url=linkFor(encode(snapshot(s)));
-   screen('<h2>引き継ぎQRコード</h2><p class="muted">交代するスタッフのカメラで読み取ってください。</p><canvas id="handoffQR" aria-label="引き継ぎ用QRコード"></canvas><p id="handoffQrNote" class="muted"></p><p class="muted">タイマーは停止しません。QRコードには運営メモも含まれます。必要な相手だけに共有してください。</p>');
-   try{drawQR($('handoffQR'),url)}catch(e){$('handoffQR').hidden=true;$('handoffQrNote').textContent='データ量が多いためQRコードを作成できません。自由記述メモを短くしてから再表示してください。';}
+   screen('<h2>引き継ぎQRコード</h2><p class="muted">交代するスタッフのカメラで読み取ってください。</p><canvas id="handoffQR" aria-label="引き継ぎ用QRコード"></canvas><p id="handoffQrNote" class="muted"></p><p class="muted">タイマーは停止しません。QRコードには参加者情報とメモも含まれます。必要な相手だけに共有してください。</p>');
+   try{drawQR($('handoffQR'),url)}catch(e){$('handoffQR').hidden=true;$('handoffQrNote').textContent='データ量が多いためQRコードを作成できません。メモを短くしてから再表示してください。';}
   }catch(e){screen('<p class="notice">'+esc(e.message)+'</p>');}
  }
  function receive(){
@@ -127,7 +127,7 @@
    const data=decode(value);incoming=data;share='';const c=data.config;
    const count=c.manual?c.rounds:Math.max(c.male,c.female)-data.blocked.length;
    const progress=progressAt(data),stage=progress.stage==='timer'?(progress.key==='memo'?'メモタイム':'トークタイム '+progress.round+' / '+count)+'（'+(progress.paused?'一時停止中':'進行中')+'・確認時の残り '+clock(progress.remaining)+'）':(labels[progress.stage]||progress.stage);
-   screen('<h2>引き継ぎ内容を確認</h2><section class="card"><div class="line">'+esc(venues[c.venue].name)+' ／ '+esc(c.booth)+'</div><div class="line">'+esc(c.format==='single'?'シングル':'複数')+' ・ '+c.eventHour+'時'+String(c.eventMinute).padStart(2,'0')+'分開催</div><div class="line">男性'+c.male+'名 ／ 女性'+c.female+'名 ・ トーク'+count+'回</div><div class="line">進行状況：'+esc(stage)+'</div></section><p class="notice">この端末の現在のパーティー設定・進行状況・運営メモを上書きします。台本は変更しません。</p>'+(data.stage==='timer'&&data.run!==null?'<p class="muted">終了予定時刻を引き継ぎ、経過した分も自動進行します。両端末の時刻設定を合わせてください。</p>':'')+button('この内容で引き継ぐ','apply','primary wide')+button('キャンセル','receive','wide'));
+   screen('<h2>引き継ぎ内容を確認</h2><section class="card"><div class="line">'+esc(venues[c.venue].name)+' ／ '+esc(c.booth)+'</div><div class="line">'+esc(c.format==='single'?'シングル':'複数')+' ・ '+c.eventHour+'時'+String(c.eventMinute).padStart(2,'0')+'分開催</div><div class="line">男性'+c.male+'名 ／ 女性'+c.female+'名 ・ トーク'+count+'回</div><div class="line">進行状況：'+esc(stage)+'</div></section><p class="notice">この端末の現在のパーティー設定・進行状況・参加者情報・メモを上書きします。台本は変更しません。</p>'+(data.stage==='timer'&&data.run!==null?'<p class="muted">終了予定時刻を引き継ぎ、経過した分も自動進行します。両端末の時刻設定を合わせてください。</p>':'')+button('この内容で引き継ぐ','apply','primary wide')+button('キャンセル','receive','wide'));
   }catch(e){status(e.message);}
  }
  function apply(){
