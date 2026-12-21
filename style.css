@@ -228,3 +228,15 @@ html.handoff-open{overflow:hidden}
 .progress-note-card textarea{display:block;min-height:132px;font-size:16px;line-height:1.55;scroll-margin:16px 0}.progress-note-card small{display:block;margin-top:5px}
 
 .progress-note-card .progress-note-text:empty{display:none}.progress-note-card .memo-heading:has(+.progress-note-text:empty){margin-bottom:0}
+
+/* Compact, grouped participant information on the progress page. */
+.participant-info-group h3{font-size:13px;line-height:1.4;font-weight:650;color:var(--muted);margin:0 0 8px}
+.participant-info-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.participant-info-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;min-width:46px;min-height:31px;padding:5px 9px;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.participant-block-chip{color:var(--muted);background:var(--bg);border:1px solid var(--line)}
+.participant-move-list,.participant-friend-list{display:grid;gap:7px}
+.participant-move-row{display:grid;grid-template-columns:3.75em 1.35em minmax(0,1fr);align-items:center;gap:8px;padding:3px 0}
+.participant-move-arrow{color:var(--muted);text-align:center}
+.participant-move-target{font-weight:650;font-size:15px;white-space:nowrap}
+.participant-friend-row{display:grid;grid-template-columns:3.65em minmax(0,1fr);align-items:start;gap:8px;padding:3px 0}
+.participant-friend-label{font-size:13px;font-weight:650;color:var(--muted);line-height:31px;white-space:nowrap}
