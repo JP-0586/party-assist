@@ -242,7 +242,7 @@ html.handoff-open{overflow:hidden}
 .seat-history-table thead th{background:var(--bg);font-weight:700}
 .seat-history-table small{display:block;font-size:10px;line-height:1.3;margin-top:2px}
 .seat-history-table .history-seat{position:sticky;left:0;z-index:2;background:var(--bg)}
-.seat-history-table .history-woman{position:sticky;left:var(--history-cell-width);z-index:2;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.seat-history-table .history-woman{position:sticky;left:var(--history-cell-width);z-index:2;background:var(--card);border-right:1px solid #000}
 .seat-history-table thead .history-woman{background:var(--bg)}
 .seat-history-table thead .history-now{background:var(--soft)}
 .seat-history-table .history-now{box-shadow:inset 1px 0 var(--blue),inset -1px 0 var(--blue)}

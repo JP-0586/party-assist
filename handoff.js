@@ -3,7 +3,7 @@
 (function(){
  const lib=globalThis.PartyHandoffLib;
  const PREFIX='PA1.', MAX_JSON=100000, MAX_TOKEN=180000;
- const keys=['config','stage','index','run','remaining','holdRemaining','finished','status','seats','blocked','friends','note','seatHistory','arrivalRests','memoSeatHistory','femaleStatusEvents'];
+ const keys=['config','stage','index','run','remaining','holdRemaining','finished','status','seats','blocked','friends','note','seatHistory','arrivalRests','memoSeatHistory','memoArrivalRests','femaleStatusEvents'];
  const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
  function snapshot(state,now=Date.now()){
@@ -68,10 +68,12 @@
   }
   const arrivalRests=d.arrivalRests??{};
   if(!isObject(arrivalRests)||Object.entries(arrivalRests).some(([r,men])=>!/^([1-9]|1[0-2])$/.test(r)||!Array.isArray(men)||men.length>12||new Set(men).size!==men.length||men.some(p=>typeof p!=='string'||!/^([1-9]|1[0-2])男$/.test(p))))invalid();
+  const memoArrivalRests=d.memoArrivalRests??[];
+  if(!Array.isArray(memoArrivalRests)||memoArrivalRests.length>12||new Set(memoArrivalRests).size!==memoArrivalRests.length||memoArrivalRests.some(p=>typeof p!=='string'||!/^([1-9]|1[0-2])男$/.test(p)))invalid();
   const femaleStatusEvents=d.femaleStatusEvents??{};
   if(!isObject(femaleStatusEvents)||Object.entries(femaleStatusEvents).some(([p,e])=>!/^([1-9]|1[0-2])女$/.test(p)||!isObject(e)||!['arrived','noshow'].includes(e.state)||!(integer(e.phase,1,12)||['before','memo','after'].includes(e.phase))))invalid();
   const config=Object.fromEntries(['venue','format','male','female','booth','eventHour','eventMinute','parallel','manual','rounds','talk','memo'].map(k=>[k,c[k]]));
-  return {v:1,sentAt:d.sentAt,config,stage:d.stage,index:d.index,run:d.run,remaining:d.remaining,holdRemaining,finished:d.finished,status:{...d.status},seats:{...d.seats},blocked:[...d.blocked],friends:d.friends.map(g=>[...g]),note:d.note,seatHistory,arrivalRests,memoSeatHistory,femaleStatusEvents};
+  return {v:1,sentAt:d.sentAt,config,stage:d.stage,index:d.index,run:d.run,remaining:d.remaining,holdRemaining,finished:d.finished,status:{...d.status},seats:{...d.seats},blocked:[...d.blocked],friends:d.friends.map(g=>[...g]),note:d.note,seatHistory,arrivalRests,memoSeatHistory,memoArrivalRests,femaleStatusEvents};
  }
  function progressAt(data,now=Date.now()){
   const c=data.config,count=c.manual?c.rounds:Math.max(c.male,c.female)-data.blocked.length;
