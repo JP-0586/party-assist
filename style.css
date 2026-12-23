@@ -140,7 +140,7 @@ body.timer-page-warn .memo-dialog-head h1{color:#382000}
 .timer.critical .track i{background:#fff}
 
 /* Compact countdown when the original timer has scrolled above the viewport. */
-.floating-timer{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--card);color:var(--text);border-bottom:1px solid var(--line);box-shadow:0 3px 12px #0002;pointer-events:none}
+.floating-timer{position:fixed;top:env(safe-area-inset-top,0px);transform:translate3d(0,var(--floating-timer-offset,0px),0);left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--card);color:var(--text);border-bottom:1px solid var(--line);box-shadow:0 3px 12px #0002;pointer-events:none}
 .floating-timer[hidden],html.memo-open .floating-timer{display:none!important}
 .floating-timer-info{min-width:0;font-size:13px;font-weight:650;line-height:1.4}
 #floatingTimerState{font-size:11px;font-weight:400;color:var(--muted)}

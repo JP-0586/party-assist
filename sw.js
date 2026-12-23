@@ -1,5 +1,5 @@
-const CACHE='party-assist-v2.66-notereveal';
-const ASSETS=['./index.html','./style.css?v=2.66&rev=notereveal','./app.js?v=2.66&rev=notereveal','./handoff-lib.js?v=2.66&rev=notereveal','./handoff.js?v=2.66&rev=notereveal','./handoff-lib.js','./handoff.js','./HANDOFF-LICENSES.txt','./style.css','./app.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE='party-assist-v2.67-miniviewport';
+const ASSETS=['./index.html','./style.css?v=2.67&rev=miniviewport','./app.js?v=2.67&rev=miniviewport','./handoff-lib.js?v=2.67&rev=miniviewport','./handoff.js?v=2.67&rev=miniviewport','./handoff-lib.js','./handoff.js','./HANDOFF-LICENSES.txt','./style.css','./app.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('party-assist-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
