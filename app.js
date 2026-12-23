@@ -292,14 +292,12 @@ function renderMain(html){
  const template=document.createElement('template');template.innerHTML=html;
  const next=template.content.querySelector('#progressNoteCard');
  if(!next||next.parentNode!==template.content){main.innerHTML=html;return}
- const wasVisible=noteFieldVisible(field),after=document.createDocumentFragment(),before=document.createDocumentFragment();
+ const anchor=captureNoteAnchor(field),after=document.createDocumentFragment(),before=document.createDocumentFragment();
  let passed=false;
  for(const node of [...template.content.childNodes]){if(node===next){passed=true;continue}(passed?after:before).append(node)}
  for(const node of [...main.childNodes])if(node!==card)node.remove();
  main.insertBefore(before,card);main.append(after);
- // Let the browser retain its scroll anchor. Only reveal the field if a
- // timer-driven layout change actually obscured it.
- if(wasVisible&&!noteFieldVisible(field))scheduleNoteReveal();
+ restoreNoteAnchor(anchor);
 }
 function takeTimerExit(){
  const area=$('timerArea');
@@ -329,7 +327,7 @@ function scrollAfterFinalTimer(){
  window.scrollTo({top:0,left:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 function render(){const previousAnnouncements=announcementIds.map(id=>announcementSnapshot($(id)));announcementIds.forEach(id=>{const el=$(id);if(el)stopAnnouncementAnimation(el)});cancelSeatDrag();tick();const timerExit=takeTimerExit();if(tab!=='progress'||s.stage==='prep'||s.finished)seatMoveMode=false;if(tab!=='progress'||!['late','arrived','noshow'].includes(s.status[lateChoice]))lateChoice=null;$('context').textContent=`${venues[s.config.venue].name} ｜ ${s.config.booth||'ブース未設定'} ｜ ${formatName()} ｜ 男性${s.config.male}・女性${s.config.female}`;$('nav').innerHTML=Object.entries({progress:'進行',schedule:'予定',scripts:'台本',settings:'設定'}).map(([k,v])=>`<button data-act="tab:${k}" class="${tab===k?'active':''}" aria-current="${tab===k?'page':'false'}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${v}</button>`).join('');renderMain((['progress','schedule'].includes(tab)?provisionalNote():'')+({progress,schedule,scripts,settings}[tab])());showTimerExit(timerExit);if(!noteEditing)announcementIds.forEach((id,i)=>animateAnnouncement($(id),previousAnnouncements[i]));save();updateTimer();scrollAfterFinalTimer()}
-function settings(){const c=s.config,locked=s.stage==='timer';return `<div class="settings-heading"><h1>パーティー設定</h1><select aria-label="店舗" data-field="venue" ${locked?'disabled':''}>${Object.entries(venues).map(([key,venue])=>`<option value="${key}" ${c.venue===key?'selected':''}>${venue.name}</option>`).join('')}</select></div><section class="card settings-fields"><label>開催時間</label>${eventTimeFields(c,locked)}<label>開催ブース</label><div class="grid" role="group" aria-label="開催ブース">${venues[c.venue].booths.map((b,i)=>`<button data-act="booth:${i}" aria-pressed="${c.booth===b}" class="booth-choice ${c.venue==='resort'?(i?'booth-seaside':'booth-arabian'):(i?'booth-blue':'booth-orange')} ${c.booth===b?'chosen':''}" ${locked?'disabled':''}>${c.booth===b?'✓ ':''}${b}</button>`).join('')}</div><label>同時開催</label><div class="grid" role="group" aria-label="同時開催">${btn('なし','parallel:0',!c.parallel?'selected':'',locked)}${btn('あり','parallel:1',c.parallel?'selected':'',locked)}</div><label>パーティー形式</label><div class="grid" role="group" aria-label="パーティー形式">${['single','multiple'].map((f,i)=>`<button data-act="format:${f}" aria-pressed="${c.format===f}" class="format-choice ${c.format===f?'selected':''}" ${locked||s.stage!=='prep'&&!s.finished?'disabled':''}>${c.format===f?'✓ ':''}${i?'複数':'シングル'}</button>`).join('')}</div>${!locked&&s.stage!=='prep'&&!s.finished?'<p class="muted format-note">形式は準備段階で変更できます。</p>':''}<div class="grid">${numberField('男性人数','male',c.male,4,12,locked)}${numberField('女性人数','female',c.female,4,12,locked)}</div><label>トーク回数</label><div class="round-stepper" role="group" aria-label="トーク回数">${btn('−','round:-1','round-button',locked||rounds()<=4)}<strong class="round-value">${rounds()}<small>回</small></strong>${btn('＋','round:1','round-button',locked||rounds()>=12)}</div>${rounds()<activeSeats(c,s.blocked).length?'<p class="notice">使用席数を下回っています。</p>':''}<p class="muted">トーク回数の変更時に時間を自動設定します。時間は手動でも変更できます。</p><div class="grid duration-settings">${timeFields('talk',c.talk,locked)}${timeFields('memo',c.memo,locked)}</div>${workflow().ready?`<p class="muted">${c.memo>0?`第${Math.ceil(rounds()/2)}回終了後にメモタイム`:'メモタイムなし'}<br>連続タイマー合計 ${fmt(rounds()*c.talk+c.memo+(rounds()+(c.memo>0?1:0))*TIMER_ZERO_HOLD/1000)}（各タイマー終了後15秒含む）</p>`:''}${locked?'<p class="muted">連続タイマー中は設定を固定しています。</p>':''}${btn('進行画面へ','tab:progress','primary wide')}</section><section class="card"><h2>進行引き継ぎ</h2><button type="button" data-handoff="receive" class="primary wide">引き継ぐ</button></section><section class="card"><h2>パーティーのリセット</h2><p class="muted">進行・参加者情報・メモを消去します。台本と設定は維持します。</p>${btn('新しいパーティー','reset','danger wide')}</section><section class="card"><h2>アプリ情報</h2><p>Ver.2.67</p><p class="muted">更新しても台本・メモは維持します。</p>${btn('最新版を確認・再読み込み','update','primary wide',locked)}<p id="updateStatus" class="muted" role="status"></p></section><p class="muted">端末内保存のみ。機密情報は入力しないでください。</p>`}
+function settings(){const c=s.config,locked=s.stage==='timer';return `<div class="settings-heading"><h1>パーティー設定</h1><select aria-label="店舗" data-field="venue" ${locked?'disabled':''}>${Object.entries(venues).map(([key,venue])=>`<option value="${key}" ${c.venue===key?'selected':''}>${venue.name}</option>`).join('')}</select></div><section class="card settings-fields"><label>開催時間</label>${eventTimeFields(c,locked)}<label>開催ブース</label><div class="grid" role="group" aria-label="開催ブース">${venues[c.venue].booths.map((b,i)=>`<button data-act="booth:${i}" aria-pressed="${c.booth===b}" class="booth-choice ${c.venue==='resort'?(i?'booth-seaside':'booth-arabian'):(i?'booth-blue':'booth-orange')} ${c.booth===b?'chosen':''}" ${locked?'disabled':''}>${c.booth===b?'✓ ':''}${b}</button>`).join('')}</div><label>同時開催</label><div class="grid" role="group" aria-label="同時開催">${btn('なし','parallel:0',!c.parallel?'selected':'',locked)}${btn('あり','parallel:1',c.parallel?'selected':'',locked)}</div><label>パーティー形式</label><div class="grid" role="group" aria-label="パーティー形式">${['single','multiple'].map((f,i)=>`<button data-act="format:${f}" aria-pressed="${c.format===f}" class="format-choice ${c.format===f?'selected':''}" ${locked||s.stage!=='prep'&&!s.finished?'disabled':''}>${c.format===f?'✓ ':''}${i?'複数':'シングル'}</button>`).join('')}</div>${!locked&&s.stage!=='prep'&&!s.finished?'<p class="muted format-note">形式は準備段階で変更できます。</p>':''}<div class="grid">${numberField('男性人数','male',c.male,4,12,locked)}${numberField('女性人数','female',c.female,4,12,locked)}</div><label>トーク回数</label><div class="round-stepper" role="group" aria-label="トーク回数">${btn('−','round:-1','round-button',locked||rounds()<=4)}<strong class="round-value">${rounds()}<small>回</small></strong>${btn('＋','round:1','round-button',locked||rounds()>=12)}</div>${rounds()<activeSeats(c,s.blocked).length?'<p class="notice">使用席数を下回っています。</p>':''}<p class="muted">トーク回数の変更時に時間を自動設定します。時間は手動でも変更できます。</p><div class="grid duration-settings">${timeFields('talk',c.talk,locked)}${timeFields('memo',c.memo,locked)}</div>${workflow().ready?`<p class="muted">${c.memo>0?`第${Math.ceil(rounds()/2)}回終了後にメモタイム`:'メモタイムなし'}<br>連続タイマー合計 ${fmt(rounds()*c.talk+c.memo+(rounds()+(c.memo>0?1:0))*TIMER_ZERO_HOLD/1000)}（各タイマー終了後15秒含む）</p>`:''}${locked?'<p class="muted">連続タイマー中は設定を固定しています。</p>':''}${btn('進行画面へ','tab:progress','primary wide')}</section><section class="card"><h2>進行引き継ぎ</h2><button type="button" data-handoff="receive" class="primary wide">引き継ぐ</button></section><section class="card"><h2>パーティーのリセット</h2><p class="muted">進行・参加者情報・メモを消去します。台本と設定は維持します。</p>${btn('新しいパーティー','reset','danger wide')}</section><section class="card"><h2>アプリ情報</h2><p>Ver.2.68</p><p class="muted">更新しても台本・メモは維持します。</p>${btn('最新版を確認・再読み込み','update','primary wide',locked)}<p id="updateStatus" class="muted" role="status"></p></section><p class="muted">端末内保存のみ。機密情報は入力しないでください。</p>`}
 function numberField(label,key,value,min,max,locked,hideLabel=false){const id='field-'+key;const unit=key==='male'||key==='female'?'名':key.endsWith('Min')?'分':'秒';return `<div>${hideLabel?'':`<label for="${id}">${label}</label>`}<select id="${id}" ${hideLabel?`aria-label="${key.startsWith('talk')?'トークタイム':'メモタイム'}の${label}"`:''} data-field="${key}" ${locked?'disabled':''}>${(key.endsWith('Sec')?[0,30]:Array.from({length:max-min+1},(_,i)=>min+i)).concat((key.endsWith('Sec')?[0,30]:Array.from({length:max-min+1},(_,i)=>min+i)).includes(Number(value))?[]:[Number(value)]).map(n=>`<option value="${n}" ${n===Number(value)?'selected':''} ${(key.endsWith('Sec')?![0,30].includes(n):n<min||n>max)?'disabled':''}>${n}${unit}</option>`).join('')}</select></div>`}
 function eventTimeFields(c,locked){const field=(key,label,values,unit)=>`<div><select aria-label="開催時間の${label}" id="field-${key}" data-field="${key}" ${locked?'disabled':''}>${values.map(n=>`<option value="${n}" ${n===Number(c[key])?'selected':''}>${unit==='分'?String(n).padStart(2,'0'):n}${unit}</option>`).join('')}</select></div>`;return `<div class="grid">${field('eventHour','時',Array.from({length:24},(_,i)=>i),'時')}${field('eventMinute','分',[0,10,20,30,40,50],'分')}</div>`}
 function durationOptions(key){return key==='talk'?Array.from({length:21},(_,i)=>300+i*30):[0,...Array.from({length:9},(_,i)=>60+i*30)];}
@@ -451,6 +449,50 @@ function noteCard(){return `<section class="card progress-note-card" id="progres
 // A keyboard can dismiss on iOS without blurring the textarea. Observe the
 // visual viewport only after a real keyboard-sized reduction was detected.
 let noteKeyboardSession=null,noteKeyboardTimer=0,noteBlurTimer=0,noteRevealTimer=0,noteCloseTimer=0;
+let noteScrollSession=null;
+// During editing, only the content scrolls. The timer and navigation are
+// siblings of that scroller, with their ordinary viewport-fixed positioning.
+function noteScroller(){return $('pageScroll')}
+function sizeNoteScroller(){
+ if(!noteScrollSession)return;
+ const v=noteViewportMetrics();
+ document.documentElement.style.setProperty('--note-scroll-height',v.height+'px');
+}
+function lockNoteScroller(){
+ const sc=noteScroller();
+ if(!sc||noteScrollSession)return;
+ const y=window.scrollY,x=window.scrollX;
+ noteScrollSession={x,y};
+ sizeNoteScroller();
+ document.documentElement.classList.add('note-scroll-locked');
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+ sc.scrollTop=y;
+}
+function unlockNoteScroller(){
+ if(!noteScrollSession)return;
+ const sc=noteScroller(),pos=noteScrollSession;
+ const y=sc?.scrollTop??pos.y;
+ noteScrollSession=null;
+ document.documentElement.classList.remove('note-scroll-locked');
+ document.documentElement.style.removeProperty('--note-scroll-height');
+ if(sc)sc.scrollTop=0;
+ window.scrollTo({top:y,left:pos.x,behavior:'instant'});
+}
+// Preserve a visible textarea's exact viewport position through synchronous
+// changes above it, including shortening scripts and whole-round renders.
+function captureNoteAnchor(field){
+ if(!noteEditing||!noteScrollSession||!field)return null;
+ const sc=noteScroller(),r=field.getBoundingClientRect(),b=noteVisibleBounds();
+ if(!sc||r.bottom<=b.top||r.top>=b.bottom)return null;
+ return {field,top:r.top};
+}
+function restoreNoteAnchor(anchor){
+ if(!anchor||!noteScrollSession||$('progressNote')!==anchor.field)return;
+ const sc=noteScroller();
+ if(!sc)return;
+ const delta=anchor.field.getBoundingClientRect().top-anchor.top;
+ if(Math.abs(delta)>0.5)sc.scrollTop+=delta;
+}
 function noteViewportMetrics(){
  const vv=window.visualViewport,valid=vv&&vv.scale<=1.05&&Number.isFinite(vv.height)&&vv.height>0;
  return {height:valid?vv.height:window.innerHeight,top:valid?(vv.offsetTop||0):0,layout:window.innerHeight,width:window.innerWidth};
@@ -466,7 +508,7 @@ function noteKeyboardPhase(session,v){
 }
 function stopNoteKeyboardWatch(){
  clearTimeout(noteKeyboardTimer);clearTimeout(noteBlurTimer);clearTimeout(noteRevealTimer);clearTimeout(noteCloseTimer);
- noteKeyboardTimer=noteBlurTimer=noteRevealTimer=noteCloseTimer=0;noteKeyboardSession=null;
+ noteKeyboardTimer=noteBlurTimer=noteRevealTimer=noteCloseTimer=0;noteKeyboardSession=null;unlockNoteScroller();
 }
 function startNoteKeyboardWatch(){
  stopNoteKeyboardWatch();
@@ -476,8 +518,9 @@ function startNoteKeyboardWatch(){
 function noteVisibleBounds(){
  const v=noteViewportMetrics();
  const mini=$('floatingTimer');
- const top=v.top+(!mini||mini.hidden?0:Math.max(0,mini.getBoundingClientRect().height))+12;
- return {top,bottom:v.top+v.height-48};
+ const offset=noteScrollSession?0:v.top;
+ const top=offset+(!mini||mini.hidden?0:Math.max(0,mini.getBoundingClientRect().bottom||mini.getBoundingClientRect().height))+12;
+ return {top,bottom:offset+v.height-48};
 }
 function noteFieldVisible(field){
  const r=field.getBoundingClientRect(),b=noteVisibleBounds();
@@ -501,7 +544,10 @@ function scheduleNoteReveal(){
   const field=$('progressNote');
   if(noteKeyboardSession!==session||session.closing||session.manualScroll||!field||document.activeElement!==field||noteKeyboardPhase(session,noteViewportMetrics()))return;
   const delta=noteRevealDelta(field.getBoundingClientRect(),noteVisibleBounds());
-  if(delta>3)window.scrollBy({top:delta,left:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  if(delta>3){
+   const sc=noteScrollSession?noteScroller():window;
+   sc.scrollBy({top:delta,left:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
   // Verify once after the native pan and any smooth correction have completed.
   // A late iOS viewport update must not send the page back down.
   if(session.revealPass===0){session.revealPass=1;noteRevealTimer=setTimeout(reveal,450)}
@@ -521,6 +567,7 @@ function noteViewportScroll(){
 function checkNoteKeyboard(){
  const session=noteKeyboardSession;
  if(!noteEditing||tab!=='progress'||!session)return;
+ sizeNoteScroller();
  const closed=noteKeyboardPhase(session,noteViewportMetrics());
  if(!closed){
   clearTimeout(noteKeyboardTimer);noteKeyboardTimer=0;
@@ -545,18 +592,28 @@ function renderNoteCard(){
 }
 function finishNoteEditing(restoreFocus=false){
  const field=$('progressNote');
- stopNoteKeyboardWatch();noteEditing=false;
  if(field){s.note=field.value;save();if(document.activeElement===field)field.blur()}
- renderNoteCard();
+ noteEditing=false;renderNoteCard();stopNoteKeyboardWatch();
  if(restoreFocus)$('progressNoteCard')?.querySelector('.note-edit')?.focus({preventScroll:true});
  scrollAfterFinalTimer();
 }
 function setNoteEditing(editing,restoreFocus=true){
  if(tab!=='progress'||noteEditing===editing)return;
  if(editing){
-  startNoteKeyboardWatch();noteEditing=true;renderNoteCard();
+  startNoteKeyboardWatch();noteEditing=true;lockNoteScroller();renderNoteCard();
   const field=$('progressNote');
-  if(field){const end=field.value.length;field.setSelectionRange(end,end);field.focus();field.scrollTop=field.scrollHeight;checkNoteKeyboard()}
+  if(field){
+   const end=field.value.length;field.setSelectionRange(end,end);
+   // Put the caret safely inside the upper part of the screen before focus:
+   // iOS then has no reason to pan the outer visual viewport for the keyboard.
+   if(noteScrollSession){
+    const sc=noteScroller(),r=field.getBoundingClientRect(),b=noteVisibleBounds();
+    const target=Math.max(b.top+8,Math.min(noteViewportMetrics().height*.12,96));
+    sc.scrollTop+=r.top-target;
+    field.focus({preventScroll:true});
+   }else field.focus();
+   field.scrollTop=field.scrollHeight;checkNoteKeyboard()
+  }
   return;
  }
  const session=noteKeyboardSession,field=$('progressNote');
@@ -682,30 +739,20 @@ function paintTimerReadout(el,readout){
  if(el.textContent!==readout.text)el.textContent=readout.text;
  el.classList.toggle('timer-message',readout.message);
 }
+function paintTimerText(el,text){if(el&&el.textContent!==text)el.textContent=text}
 function showTimerMini(el,visible){
- if(visible){el.classList.remove('timer-mini-exit');el.hidden=false;return true;}
+ if(visible){if(el.classList.contains('timer-mini-exit'))el.classList.remove('timer-mini-exit');if(el.hidden)el.hidden=false;return true;}
  if(el.classList.contains('timer-mini-exit'))return true;
  if(!el.hidden&&s.stage==='talkEnd'&&!document.hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
   el.classList.add('timer-mini-exit');
   setTimeout(()=>{if(el.classList.contains('timer-mini-exit')){el.hidden=true;el.classList.remove('timer-mini-exit');updateFloatingTimer()}},300);
   return true;
  }
- el.hidden=true;return false;
-}
-// iOS pans the visual viewport independently of the layout viewport while
-// the keyboard is open. Fixed elements must follow that pan, not the page.
-function syncFloatingTimerPosition(mini,viewport=window.visualViewport){
- const offset=noteEditing&&tab==='progress'&&viewport&&viewport.scale<=1.05?Math.max(0,Number(viewport.offsetTop)||0):0;
- const value=offset?offset+'px':'';
- if(mini.style.getPropertyValue('--floating-timer-offset')!==value){
-  if(value)mini.style.setProperty('--floating-timer-offset',value);
-  else mini.style.removeProperty('--floating-timer-offset');
- }
+ if(!el.hidden)el.hidden=true;return false;
 }
 function updateFloatingTimer(){
  const mini=$('floatingTimer'),digits=$('digits'),root=document.documentElement;
  if(!mini)return;
- syncFloatingTimerPosition(mini);
  const active=s.stage==='timer'&&!!current(),enabled=active&&!root.classList.contains('memo-open');
  const memoMini=$('memoMiniTimer');
  const memoVisible=active&&$('memoDialog').hasAttribute('open');
@@ -713,11 +760,11 @@ function updateFloatingTimer(){
  if(memoVisible||!memoShown)memoMini.classList.toggle('critical',memoVisible&&seconds()<=40);
  if(memoVisible){
   const sec=seconds();
-  $('memoMiniTimerLabel').textContent=current().label;
+  paintTimerText($('memoMiniTimerLabel'),current().label);
   paintTimerReadout($('memoMiniTimerDigits'),timerReadout(sec));
-  $('memoMiniTimerState').textContent=s.run===null?'一時停止中':'';
+  paintTimerText($('memoMiniTimerState'),s.run===null?'一時停止中':'');
  }
- const viewport=window.visualViewport,offset=viewport?.offsetTop||0;
+ const viewport=window.visualViewport,offset=noteEditing?0:(viewport?.offsetTop||0);
  const top=offset+(parseFloat(getComputedStyle(mini).top)||0);
  const bottom=offset+(viewport?.height||window.innerHeight);
  const rect=digits?.getBoundingClientRect();
@@ -727,28 +774,19 @@ function updateFloatingTimer(){
  root.classList.toggle('floating-timer-other',shown&&tab!=='progress');
  if(!visible)return;
  const sec=seconds();
- $('floatingTimerLabel').textContent=current().label;
+ paintTimerText($('floatingTimerLabel'),current().label);
  paintTimerReadout($('floatingTimerDigits'),timerReadout(sec));
- $('floatingTimerState').textContent=s.run===null?'一時停止中':sec===0?(current().key==='memo'?'メモタイム終了':'トークタイム終了'):sec<=40?'残り40秒以内':sec<=60?'残り1分以内':'自動進行中';
+ paintTimerText($('floatingTimerState'),s.run===null?'一時停止中':sec===0?(current().key==='memo'?'メモタイム終了':'トークタイム終了'):sec<=40?'残り40秒以内':sec<=60?'残り1分以内':'自動進行中');
  mini.classList.toggle('warn',sec<=60);
  mini.classList.toggle('critical',sec<=40);
  root.style.setProperty('--floating-timer-height',mini.offsetHeight+'px');
 }
 window.addEventListener('scroll',updateFloatingTimer,{passive:true});
 window.addEventListener('resize',updateFloatingTimer,{passive:true});
-// Visual viewport scroll/resize can occur with no window scroll event.
-// Coalesce those events to a frame; no page scroll, focus or layout changes.
-let floatingViewportFrame=0;
-function onFloatingViewportChange(){
- const mini=$('floatingTimer');
- if(!mini||!noteEditing||tab!=='progress')return;
- syncFloatingTimerPosition(mini);
- if(!floatingViewportFrame) floatingViewportFrame=requestAnimationFrame(()=>{
-  floatingViewportFrame=0;updateFloatingTimer();
- });
-}
-window.visualViewport?.addEventListener('scroll',onFloatingViewportChange,{passive:true});
-window.visualViewport?.addEventListener('resize',onFloatingViewportChange,{passive:true});
+$('pageScroll')?.addEventListener('scroll',updateFloatingTimer,{passive:true});
+// The editing scroller owns scroll events; viewport resize only changes its
+// height. Never translate the mini timer in response to visualViewport scroll.
+window.visualViewport?.addEventListener('resize',updateFloatingTimer,{passive:true});
 function updateTimer(){
  refreshSeatHistory();
  const active=s.stage==='timer',sec=active?seconds():0,critical=active&&sec<=40;
@@ -760,11 +798,11 @@ function updateTimer(){
  $('bar').style.width=Math.min(100,100*sec/Math.max(1,current().sec))+'%';
  $('timerState').textContent=s.run===null?'一時停止中':sec===0?(current().key==='memo'?'メモタイム終了':'トークタイム終了'):critical?'残り40秒以内':sec<=60?'残り1分以内':'自動進行中';
  const cur=current(),announcements=announcementPair(cur,sec);
- const note=$('progressNote'),noteWasVisible=noteEditing&&note&&noteFieldVisible(note);
+ const anchor=captureNoteAnchor($('progressNote'));
  changeAnnouncement($('currentAnnouncement'),announcements.current.key,announcements.current.round);
  changeAnnouncement($('nextAnnouncement'),announcements.next.key,announcements.next.round);
- if(noteWasVisible&&!noteFieldVisible(note))scheduleNoteReveal();
- $('wakeState').textContent=lock?'画面消灯防止：有効':'画面消灯防止：端末設定やブラウザに依存します';
+ paintTimerText($('wakeState'),lock?'画面消灯防止：有効':'画面消灯防止：端末設定やブラウザに依存します');
+ restoreNoteAnchor(anchor);
  updateFloatingTimer();
 }
 async function wake(){if(lock||lockPending||s.stage!=='timer'||s.run===null||document.hidden||!navigator.wakeLock)return;lockPending=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;updateTimer()});if(s.stage!=='timer'||s.run===null)release()}catch(e){}finally{lockPending=false;updateTimer()}}
